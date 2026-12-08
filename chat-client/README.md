@@ -60,3 +60,13 @@
 
 - When the send an image button is clicked, an api request should be sent first which uploads the selected image to cloudinary
 - After the image is uploaded in cloudinary, the generated URL is sent as a message to the user along with whatever message is added
+
+## How to initiate a video call between two people
+
+- When the user clicks on the video call button, they should be redirected to a new route which is a dedicated page for the video call.
+- The user and the joinee should be joining a room from where it will be broadcasted that the call has been initiated.
+- After the users have joined the room, we have to setup the signaling server using peerjs where instead of streaming the SDP packets, we will be sharing the custom data in the form of peerID between the two users.
+- After that we will try to stream the camera and audio feed using the native javascript functionalities provided by the browser APIs
+- Once the caller is able to stream their data, we will initiate a call from caller's end using the call method from the peerjs library
+- And we will also configure from the joinee's end to be able to receive the call.
+- But before add we will also add a feature where the joinee has the option to reject the call. To implement that we will simply not join the room and broadcast this to the caller and then come back to the chat page and display a modal or a component that shows that the joinee rejected the call.

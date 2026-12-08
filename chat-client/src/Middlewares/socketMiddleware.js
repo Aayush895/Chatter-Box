@@ -60,14 +60,28 @@ export function socketMiddleware(url) {
 
         case 'notifications/acceptFriendRequest': {
           socket?.emit('friend-request:accept', action.payload, (response) => {
-            console.log(response);
+            console.log(
+              'Logging message from the server for accepting friend request: ',
+              response
+            );
           });
           break;
         }
 
         case 'messages/sendMessage': {
           socket?.emit('send-message', action.payload, (response) => {
-            console.log('LOGGING SENDER MESSAGE RESP: ', response);
+            console.log(
+              'Logging message from the server for send-message event: ',
+              response
+            );
+          });
+
+          break;
+        }
+
+        case 'calls/startVideoCall': {
+          socket?.emit('start-video-call', action.payload, (response) => {
+            console.log('Logging message from the server side: ', response);
           });
 
           break;
