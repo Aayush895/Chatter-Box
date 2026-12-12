@@ -26,6 +26,8 @@ function Home() {
     (state) => state.messages.isMessageComponentVisible
   );
 
+  const incomingCall = useSelector((state) => state.calls.isIncomingCall);
+
   const getStoredToken = () => {
     try {
       return JSON.parse(localStorage.getItem('accessToken'));
@@ -131,6 +133,14 @@ function Home() {
       return;
     }
   }, [incomingRequestState, lastAcceptedRequestState]);
+
+  // If a video call has been initiated by the caller, then the user / joinee is redirected to the '/call' route
+  useEffect(() => {
+    if (incomingCall) {
+      navigate('/call');
+      return;
+    }
+  }, [incomingCall]);
 
   return (
     <>

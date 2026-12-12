@@ -76,26 +76,23 @@ function initializeSocketServer(httpServer) {
       }
     });
 
-    // TODO: Need to give the joinee a choice on whether to join the room or not. For now we have just created a room where both the users joins automatically the moment 'start-video-call' event is started.
-    socket.on('start-video-call', async (data, acknowledge) => {
-      const { senderId, receiverId } = data;
-      const roomName = `CallRoomId: ${senderId}&${receiverId}`;
-      // Create a room for the video call
-      socket.join(roomName);
-      // Emit the event once the user have joined the room
-      // NOTE: Here, only the user which emitted the 'start-video-call' event has joined the room
-      io.to(roomName).emit('ongoing-video-call', {
+    socket.on('video-call-invite', async (data, acknowledge) => {
+      const { senderId, senderName, receiverId, receiverName } = data;
+      io.to(`user:${receiverId}`).emit('incoming-video-call', {
         callerId: senderId,
-        joineeId: receiverId,
+        payload: {
+          callerId: senderId,
+          joineeId: receiverId,
+          callerName: senderName,
+          joineeName: receiverName,
+        },
+        message: 'Incoming call from ' + senderName,
       });
-
-      const participantsInTheRoom = await io.in(roomName).fetchSockets();
-      console.log('LOGGING PARTICIPANTS: ', participantsInTheRoom.length);
 
       acknowledge({
         success: true,
         data: '',
-        message: 'The joinee has accepted the request to join the call!',
+        message: 'Call initiated by ' + senderName + ' for ' + receiverId,
       });
     });
   });

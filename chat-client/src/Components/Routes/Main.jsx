@@ -8,6 +8,7 @@ import Home from '../App/Home';
 import AppLoader from '../AppLoader';
 import { getErrorMessage } from '../../../utitlity';
 import AppError from '../AppError';
+import IncomingCall from '../App/Call/IncomingCall';
 
 function Main() {
   const [userInfo, setUserInfo] = useState({
@@ -43,6 +44,7 @@ function Main() {
           <Routes>
             <Route path="/" element={<App />}></Route>
             <Route path="/welcome" element={<Home />}></Route>
+            <Route path="/call" element={<IncomingCall />}></Route>
           </Routes>
         </UserContext>
       </ApiErrorContext>

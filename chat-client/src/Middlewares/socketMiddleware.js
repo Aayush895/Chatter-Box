@@ -44,6 +44,13 @@ export function socketMiddleware(url) {
             console.log('RECIEVER MESSAGE DATA: ', data);
           });
 
+          socket?.on('incoming-video-call', (data) => {
+            storeApi.dispatch({
+              type: 'calls/isIncomingCallStatus',
+              payload: data.payload,
+            });
+          });
+
           socket.on('connect_error', (err) => {
             console.log(`connect_error due to ${err.message}`);
           });
@@ -79,8 +86,8 @@ export function socketMiddleware(url) {
           break;
         }
 
-        case 'calls/startVideoCall': {
-          socket?.emit('start-video-call', action.payload, (response) => {
+        case 'calls/callInvite': {
+          socket?.emit('video-call-invite', action.payload, (response) => {
             console.log('Logging message from the server side: ', response);
           });
 

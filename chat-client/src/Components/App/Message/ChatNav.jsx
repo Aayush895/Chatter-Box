@@ -1,4 +1,6 @@
+import { useContext } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
+import UserContext from '../../../Context/UserContext';
 import { getInitials } from '../../../../utitlity';
 import { IoVideocamOutline } from 'react-icons/io5';
 import { MdMoreVert } from 'react-icons/md';
@@ -8,15 +10,18 @@ function ChatNav() {
   const senderId = useSelector((state) => state.messages.senderId);
   const receiverId = useSelector((state) => state.messages.receiverId);
 
+  const { userInfo } = useContext(UserContext);
   const dispatch = useDispatch();
   const initials = getInitials(receiverName);
 
   function handleInitiateVideoCall() {
     dispatch({
-      type: 'calls/startVideoCall',
+      type: 'calls/callInvite',
       payload: {
         senderId,
+        senderName: userInfo.userName,
         receiverId,
+        receiverName,
       },
     });
   }
