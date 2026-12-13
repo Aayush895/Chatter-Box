@@ -1,6 +1,6 @@
 import { useContext, useEffect } from 'react';
 import { useNavigate } from 'react-router';
-import { useDispatch, useSelector } from 'react-redux';
+import { useSelector } from 'react-redux';
 import { ToastContainer, toast, Slide } from 'react-toastify';
 import { useWelcomeQuery } from '../../Hooks/Queries/useWelcomeQuery';
 import UserContext from '../../Context/UserContext';
@@ -13,7 +13,6 @@ import { getErrorMessage } from '../../../utitlity';
 function Home() {
   const { userInfo, setUserInfo } = useContext(UserContext);
   const navigate = useNavigate();
-  const dispatch = useDispatch();
   const incomingRequestState = useSelector(
     (state) => state.pendingRequestsNotification.incomingRequest
   );
@@ -27,6 +26,8 @@ function Home() {
   );
 
   const incomingCall = useSelector((state) => state.calls.isIncomingCall);
+  const isCallInviteAccepted = useSelector((state) => state.calls.isCallInviteAccepted);
+  const joineeId = useSelector((state) => state.calls.joineeId);
 
   const getStoredToken = () => {
     try {
@@ -38,7 +39,7 @@ function Home() {
 
   const accessToken = getStoredToken();
 
-  const { data, isError, error, isSuccess } = useWelcomeQuery(accessToken);
+  const { data, isError, error } = useWelcomeQuery(accessToken);
 
   // UseEffect when there is an error
   useEffect(() => {
@@ -52,6 +53,7 @@ function Home() {
       });
       localStorage.removeItem('accessToken');
       setUserInfo({
+        userId: null,
         userName: '',
         email: '',
         accessToken: '',
@@ -64,22 +66,12 @@ function Home() {
   useEffect(() => {
     setUserInfo({
       ...userInfo,
+      userId: data?.data?.userInfo?.userId,
       userName: data?.data?.userInfo?.userName,
       email: data?.data?.userInfo?.email,
       accessToken: data?.data?.accessToken,
     });
   }, [data]);
-
-  // useEffect when the component has finished mounting to establish a websocket connection
-  useEffect(() => {
-    if (isSuccess) {
-      dispatch({ type: 'socket/connect', payload: data?.data?.accessToken });
-    }
-
-    return () => {
-      dispatch({ type: 'socket/disconnect' });
-    };
-  }, [isSuccess]);
 
   // If the request was successfully sent & accepted or declined, then this effect will run
   useEffect(() => {
@@ -140,7 +132,12 @@ function Home() {
       navigate('/call');
       return;
     }
-  }, [incomingCall]);
+
+    if (joineeId == data?.data?.userInfo?.userId && isCallInviteAccepted) {
+      navigate('/call');
+      return;
+    }
+  }, [incomingCall, joineeId, isCallInviteAccepted]);
 
   return (
     <>

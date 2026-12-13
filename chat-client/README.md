@@ -70,3 +70,9 @@
 - Once the caller is able to stream their data, we will initiate a call from caller's end using the call method from the peerjs library
 - And we will also configure from the joinee's end to be able to receive the call.
 - But before add we will also add a feature where the joinee has the option to reject the call. To implement that we will simply not join the room and broadcast this to the caller and then come back to the chat page and display a modal or a component that shows that the joinee rejected the call.
+
+### Bugs encountered while implementing video call
+
+- So far the data is being updated on the receiver end when a call is initiated by the caller
+- But the data from the callers end remains unchanged, so I may have to dispatch methods from the caller side as well so that the data is in sync for both caller and joinee
+- Once the joinee accepts both the caller and joinee should be redirected to the room where the call will take place.

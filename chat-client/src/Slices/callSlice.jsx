@@ -12,14 +12,16 @@ const callSlice = createSlice({
     isCallInviteRejected: false,
   },
   reducers: {
-    acceptInvite: function (state, payload) {
+    acceptInvite: function (state, { payload }) {
       state.isCallInviteAccepted = true;
+      state.isCallInviteRejected = false;
       state.callerId = payload.callerId;
       state.joineeId = payload.joineeId;
       state.callerName = payload.callerName;
       state.joineeName = payload.joineeName;
     },
     rejectInvite: function (state) {
+      state.isCallInviteRejected = true;
       state.isCallInviteAccepted = false;
       state.callerId = null;
       state.joineeId = null;

@@ -1,4 +1,5 @@
 import { Server } from 'socket.io';
+import { v4 as uuidv4 } from 'uuid';
 import { jwtAuthSocketMiddleware } from '../middlewares/jwtAuthSocketMiddleware.js';
 import {
   updateFriendshipStatusController,
@@ -93,6 +94,49 @@ function initializeSocketServer(httpServer) {
         success: true,
         data: '',
         message: 'Call initiated by ' + senderName + ' for ' + receiverId,
+      });
+    });
+
+    socket.on('decline-call-invite', async (data, acknowledge) => {
+      const { callerId, joineeId, joineeName } = data;
+      io.to(`user:${callerId}`)
+        .to(`user:${joineeId}`)
+        .emit('declining-invite', {
+          payload: {
+            callerId,
+            joineeId,
+            isCallDeclined: true,
+          },
+          message: 'Call was declined by ' + joineeName,
+        });
+
+      acknowledge({
+        success: true,
+        data: '',
+        message: 'Call initiated by sender was declined by ' + joineeName,
+      });
+    });
+
+    socket.on('join-call-invite', async (data, acknowledge) => {
+      const { callerId, joineeId, callerName, joineeName } = data;
+
+      const roomId = `${uuidv4()}-${callerId}-${joineeId}`;
+
+      socket.join(roomId);
+      io.to(roomId).emit('starting-call', {
+        payload: {
+          callerId,
+          joineeId,
+          callerName,
+          joineeName,
+        },
+        message: `${joineeName} has joined the call which was started by ${callerName}`,
+      });
+
+      acknowledge({
+        success: true,
+        data: '',
+        message: `${joineeName} has joined the call which was initiated by ${callerName}`,
       });
     });
   });

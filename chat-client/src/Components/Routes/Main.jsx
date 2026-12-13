@@ -5,6 +5,7 @@ import UserContext from '../../Context/UserContext';
 import ApiErrorContext from '../../Context/ApiErrorContext';
 import App from '../../App';
 import Home from '../App/Home';
+import SocketLayout from '../App/SocketLayout';
 import AppLoader from '../AppLoader';
 import { getErrorMessage } from '../../../utitlity';
 import AppError from '../AppError';
@@ -12,6 +13,7 @@ import IncomingCall from '../App/Call/IncomingCall';
 
 function Main() {
   const [userInfo, setUserInfo] = useState({
+    userId: null,
     userName: '',
     email: '',
     accessToken: '',
@@ -42,9 +44,11 @@ function Main() {
       <ApiErrorContext value={{ apiError, setApiError }}>
         <UserContext value={{ userInfo, setUserInfo }}>
           <Routes>
-            <Route path="/" element={<App />}></Route>
-            <Route path="/welcome" element={<Home />}></Route>
-            <Route path="/call" element={<IncomingCall />}></Route>
+            <Route path="/" element={<App />} />
+            <Route element={<SocketLayout />}>
+              <Route path="/welcome" element={<Home />} />
+              <Route path="/call" element={<IncomingCall />} />
+            </Route>
           </Routes>
         </UserContext>
       </ApiErrorContext>

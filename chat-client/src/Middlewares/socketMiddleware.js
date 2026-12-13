@@ -51,9 +51,28 @@ export function socketMiddleware(url) {
             });
           });
 
+          socket?.on('declining-invite', (data) => {
+            storeApi.dispatch({
+              type: 'calls/rejectInvite',
+              payload: data.payload,
+            });
+
+            console.log('Logging after the invite was rejected: ', data);
+          });
+
+          socket?.on('starting-call', (data) => {
+            storeApi.dispatch({
+              type: 'calls/acceptInvite',
+              payload: data.payload,
+            });
+
+            console.log('Logging after the invite was accepted: ', data);
+          });
+
           socket.on('connect_error', (err) => {
             console.log(`connect_error due to ${err.message}`);
           });
+
           break;
         }
 
@@ -89,6 +108,22 @@ export function socketMiddleware(url) {
         case 'calls/callInvite': {
           socket?.emit('video-call-invite', action.payload, (response) => {
             console.log('Logging message from the server side: ', response);
+          });
+
+          break;
+        }
+
+        case 'calls/declineCall': {
+          socket?.emit('decline-call-invite', action.payload, (response) => {
+            console.log('Logging after declining call invite: ', response);
+          });
+
+          break;
+        }
+
+        case 'calls/joinCall': {
+          socket?.emit('join-call-invite', action.payload, (response) => {
+            console.log('Logging after the call invite is accepted: ', response);
           });
 
           break;
