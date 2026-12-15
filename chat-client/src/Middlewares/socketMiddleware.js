@@ -107,7 +107,10 @@ export function socketMiddleware(url) {
 
         case 'calls/callInvite': {
           socket?.emit('video-call-invite', action.payload, (response) => {
-            console.log('Logging message from the server side: ', response);
+            storeApi.dispatch({
+              type: 'calls/isIncomingCallStatus',
+              payload: response.data.payload,
+            });
           });
 
           break;

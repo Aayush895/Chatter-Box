@@ -128,7 +128,7 @@ function Home() {
 
   // If a video call has been initiated by the caller, then the user / joinee is redirected to the '/call' route
   useEffect(() => {
-    if (incomingCall) {
+    if (incomingCall && joineeId == data?.data?.userInfo?.userId) {
       navigate('/call');
       return;
     }

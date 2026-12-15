@@ -1,17 +1,24 @@
+import { useEffect, useContext } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
-import { useEffect } from 'react';
+import { useNavigate, useLocation } from 'react-router';
+import { resetCallState } from '../../../Slices/callSlice';
 import { TbPhone, TbVideo } from 'react-icons/tb';
 import { getInitials } from '../../../../utitlity';
-import { useNavigate } from 'react-router';
+import UserContext from '../../../Context/UserContext';
 
 function IncomingCall() {
+  const { userInfo } = useContext(UserContext);
+
   const dispatch = useDispatch();
+
   const navigate = useNavigate();
+  const location = useLocation();
 
   const callerName = useSelector((state) => state.calls.callerName);
   const callerId = useSelector((state) => state.calls.callerId);
   const joineeId = useSelector((state) => state.calls.joineeId);
   const joineeName = useSelector((state) => state.calls.joineeName);
+  const roomId = useSelector((state) => state.calls.roomId);
   const isCallInviteRejected = useSelector((state) => state.calls.isCallInviteRejected);
   const isCallInviteAccepted = useSelector((state) => state.calls.isCallInviteAccepted);
 
@@ -25,6 +32,7 @@ function IncomingCall() {
         callerId,
         joineeId,
         joineeName,
+        roomId,
       },
     });
   }
@@ -37,13 +45,15 @@ function IncomingCall() {
         joineeId,
         callerName,
         joineeName,
+        roomId,
       },
     });
   }
 
   useEffect(() => {
-    if (isCallInviteRejected) {
-      navigate('/welcome');
+    if (isCallInviteRejected && location.pathname != '/welcome') {
+      dispatch(resetCallState());
+      navigate('/welcome', { replace: true });
       return;
     }
   }, [isCallInviteRejected]);
@@ -113,7 +123,9 @@ function IncomingCall() {
           </div>
         </div>
       ) : (
-        <p>Video call has started</p>
+        (callerId == userInfo?.userId || joineeId == userInfo?.userId) && (
+          <p>Video call has started</p>
+        )
       )}
     </>
   );

@@ -79,36 +79,59 @@ function initializeSocketServer(httpServer) {
 
     socket.on('video-call-invite', async (data, acknowledge) => {
       const { senderId, senderName, receiverId, receiverName } = data;
+
+      // The room is created once, here. Everyone else learns its name from this payload.
+      const roomId = `${uuidv4()}-${senderId}-${receiverId}`;
+
+      const payload = {
+        callerId: senderId,
+        joineeId: receiverId,
+        callerName: senderName,
+        joineeName: receiverName,
+        roomId,
+      };
+
+      socket.join(roomId);
+
+      io.to(`user:${senderId}`).emit('join-call-room', {
+        callerId: senderId,
+        payload,
+        message: 'Caller has joined the room for video interaction',
+      });
+
       io.to(`user:${receiverId}`).emit('incoming-video-call', {
         callerId: senderId,
-        payload: {
-          callerId: senderId,
-          joineeId: receiverId,
-          callerName: senderName,
-          joineeName: receiverName,
-        },
+        payload,
         message: 'Incoming call from ' + senderName,
       });
 
       acknowledge({
         success: true,
-        data: '',
+        data: { payload },
         message: 'Call initiated by ' + senderName + ' for ' + receiverId,
       });
     });
 
     socket.on('decline-call-invite', async (data, acknowledge) => {
-      const { callerId, joineeId, joineeName } = data;
+      const { callerId, joineeId, joineeName, roomId } = data;
+
       io.to(`user:${callerId}`)
         .to(`user:${joineeId}`)
         .emit('declining-invite', {
           payload: {
             callerId,
             joineeId,
+            roomId,
             isCallDeclined: true,
           },
           message: 'Call was declined by ' + joineeName,
         });
+
+      // A Socket.IO room is only removed when its last socket leaves it,
+      // so make the caller's socket(s) leave to actually clean it up.
+      if (roomId) {
+        io.in(`user:${callerId}`).socketsLeave(roomId);
+      }
 
       acknowledge({
         success: true,
@@ -118,24 +141,33 @@ function initializeSocketServer(httpServer) {
     });
 
     socket.on('join-call-invite', async (data, acknowledge) => {
-      const { callerId, joineeId, callerName, joineeName } = data;
+      const { callerId, joineeId, callerName, joineeName, roomId } = data;
 
-      const roomId = `${uuidv4()}-${callerId}-${joineeId}`;
+      // Without this guard, socket.join(undefined) would put users in a room literally named "undefined"
+      if (!roomId) {
+        acknowledge({ success: false, message: 'roomId is required to join a call' });
+        return;
+      }
+
+      const payload = { callerId, joineeId, callerName, joineeName, roomId };
 
       socket.join(roomId);
+
+      io.to(`user:${joineeId}`).emit('join-call-room', {
+        callerId,
+        payload,
+        message: 'Joinee has accepted the call & joined the room for video interaction',
+      });
+
+      // Now both users are in the same room, so this reaches the caller as well
       io.to(roomId).emit('starting-call', {
-        payload: {
-          callerId,
-          joineeId,
-          callerName,
-          joineeName,
-        },
+        payload,
         message: `${joineeName} has joined the call which was started by ${callerName}`,
       });
 
       acknowledge({
         success: true,
-        data: '',
+        data: { payload },
         message: `${joineeName} has joined the call which was initiated by ${callerName}`,
       });
     });

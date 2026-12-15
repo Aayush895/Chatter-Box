@@ -1,14 +1,21 @@
-import { useContext } from 'react';
+import { useContext, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
+import { useNavigate, useLocation } from 'react-router';
 import UserContext from '../../../Context/UserContext';
 import { getInitials } from '../../../../utitlity';
 import { IoVideocamOutline } from 'react-icons/io5';
 import { MdMoreVert } from 'react-icons/md';
 
 function ChatNav() {
+  const navigate = useNavigate();
+  const location = useLocation();
+
   const receiverName = useSelector((state) => state.messages.receiverName);
   const senderId = useSelector((state) => state.messages.senderId);
   const receiverId = useSelector((state) => state.messages.receiverId);
+
+  const callerId = useSelector((state) => state.calls.callerId);
+  const isCallInviteAccepted = useSelector((state) => state.calls.isCallInviteAccepted);
 
   const { userInfo } = useContext(UserContext);
   const dispatch = useDispatch();
@@ -25,6 +32,18 @@ function ChatNav() {
       },
     });
   }
+
+  useEffect(() => {
+    if (
+      userInfo?.userId &&
+      callerId == userInfo?.userId &&
+      isCallInviteAccepted &&
+      location.pathname != '/call'
+    ) {
+      navigate('/call');
+      return;
+    }
+  }, [isCallInviteAccepted, callerId]);
 
   return (
     <div className="flex items-center justify-between shrink-0 gap-2 bg-[#1A1628] border-b border-[#2C2640]">
