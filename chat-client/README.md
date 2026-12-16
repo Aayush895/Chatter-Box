@@ -71,9 +71,17 @@
 - And we will also configure from the joinee's end to be able to receive the call.
 - But before add we will also add a feature where the joinee has the option to reject the call. To implement that we will simply not join the room and broadcast this to the caller and then come back to the chat page and display a modal or a component that shows that the joinee rejected the call.
 
-### Bugs encountered while implementing video call
+### Bugs encountered while implementing video call rooms feature
 
 - So far the data is being updated on the receiver end when a call is initiated by the caller. --> Fixed
 - But the data from the callers end remains unchanged, so I may have to dispatch methods from the caller side as well so that the data is in sync for both caller and joinee. --> Fixed
 - Once the joinee accepts both the caller and joinee should be redirected to the room where the call will take place. --> Fixed
 - Another minor bug is that when the user declines a call, a reset call state action is dispatched which resets the entire call state. Now the problem is that the rooms also get resetted in the process so have to find a way to prevent that or use it in a way so that if the user is already in a call and is receiving call from another user then the other user should be notified that the user is already in a call please call later as a notification. Basically, a user should be able to join only one call at a time and should be able to join another call when the first call has been finished.
+
+### Implementing actual video calling feature
+
+- The first thing that needs to be done is simple, first create the local peerjs server on the backend server --> Done
+- After that we should receive the connection event. When we get the connection event or 'open' event in this case, we want to then emit an event and join the room where the actual call will take place.
+- After joining the room, we wait for the joinee to join the room while we are streaming our own video and audio streams. When they join the room, immediately initate a call event to them.
+- And from the joinee's side, emit the answer event that streams their audio and video.
+- When we press the end call button, the caller and joinee should be removed from the room and their peers should be destroyed and redirected to the chat page.

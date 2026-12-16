@@ -20,3 +20,5 @@ export const JWT_OPTIONS_FOR_ACCESS_TOKEN = {
 };
 
 export const JWT_ACC_SECRET = process.env.JWT_ACC_SECRET;
+export const LOCAL_PEER_SERVER_PORT = process.env.PEER_SERVER_PORT;
+export const LOCAL_PEER_SERVER_PATH = process.env.PEER_SERVER_PATH;
