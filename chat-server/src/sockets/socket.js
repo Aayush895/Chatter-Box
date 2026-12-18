@@ -7,28 +7,28 @@ import {
 } from '../controllers/friends.controller.js';
 import { acknowledgementCallback, parseIncomingData } from '../utils/socketUtils.js';
 
+// Every user has a personal room so we can notify them on any of their open tabs.
+const userRoom = userId => `user:${userId}`;
+
 function initializeSocketServer(httpServer) {
-  // Initializing a web socket server
   const io = new Server(httpServer, {
     cors: 'http://localhost:5173',
   });
 
-  // Track the PeerJS ids exchanged for each call room so the handlers can log
-  // when both the caller and joinee are present and ready to start the call.
+  // PeerJS ids exchanged for each call room: roomId -> { callerPeerId, joineePeerId }
   const roomPeerIds = new Map();
 
   io.use(jwtAuthSocketMiddleware);
 
   io.on('connection', socket => {
-    // Create the room using the userId
-    const { userInfo } = socket;
-    const userId = userInfo.userId;
+    const { userId } = socket.userInfo;
 
-    // Create individual rooms for the individual users for receiving notifications when user is loggedin and socket is connected
     console.log('ROOM ID: ', userId);
-    socket.join(`user:${userId}`);
+    socket.join(userRoom(userId));
 
-    socket.on('friend-request:accept', async (data, acknowledge) => {
+    // ───────────────────────── Friends & chat ─────────────────────────
+
+    const handleFriendRequestAccept = async (data, acknowledge) => {
       try {
         const { senderId, receiverId, friendshipStatus } = parseIncomingData(data);
         const response = await updateFriendshipStatusController({
@@ -37,14 +37,14 @@ function initializeSocketServer(httpServer) {
           friendshipStatus,
         });
 
-        io.to(`user:${senderId}`).to(`user:${receiverId}`).emit('request-status', response);
+        io.to(userRoom(senderId)).to(userRoom(receiverId)).emit('request-status', response);
         acknowledge({ success: true, data: response });
       } catch (error) {
         acknowledge(acknowledgementCallback(error));
       }
-    });
+    };
 
-    socket.on('send-message', async (data, acknowledge) => {
+    const handleSendMessage = async (data, acknowledge) => {
       try {
         const { senderId, receiverId, messageContent, messageType, attachmentURL, attachmentName } =
           data;
@@ -58,7 +58,7 @@ function initializeSocketServer(httpServer) {
           attachmentName
         );
 
-        const dataObj = {
+        io.to(userRoom(receiverId)).emit('receive-message', {
           senderInformation: {
             senderId: response.senderId,
             senderName: response.senderName,
@@ -69,8 +69,8 @@ function initializeSocketServer(httpServer) {
           },
           messageType,
           messageContent,
-        };
-        io.to(`user:${receiverId}`).emit('receive-message', dataObj);
+        });
+
         acknowledge({
           success: true,
           messageContent,
@@ -79,36 +79,33 @@ function initializeSocketServer(httpServer) {
       } catch (error) {
         acknowledge(acknowledgementCallback(error));
       }
-    });
+    };
 
-    socket.on('video-call-invite', async (data, acknowledge) => {
+    // ───────────────────────── Video calls ─────────────────────────
+
+    // Caller starts a call: create the room, join it, and ring the receiver.
+    const handleVideoCallInvite = async (data, acknowledge) => {
       const { senderId, senderName, receiverId, receiverName, callerPeerId } = data;
 
       // The room is created once, here. Everyone else learns its name from this payload.
       const roomId = `${uuidv4()}-${senderId}-${receiverId}`;
-      roomPeerIds.set(roomId, { callerPeerId, joineerPeerId: null });
-
-      const payload = {
-        callerId: senderId,
-        joineeId: receiverId,
-        callerName: senderName,
-        joineeName: receiverName,
-        roomId,
-      };
-
+      roomPeerIds.set(roomId, { callerPeerId, joineePeerId: null });
       socket.join(roomId);
 
       console.log(
         `[CALL] Caller joined room ${roomId} | callerId=${senderId} (${senderName}) | callerPeerId=${callerPeerId} | waiting for joineeId=${receiverId} (${receiverName})`
       );
 
-      io.to(`user:${senderId}`).emit('join-call-room', {
+      const payload = {
         callerId: senderId,
-        payload,
-        message: 'Caller has joined the room for video interaction',
-      });
+        joineeId: receiverId,
+        callerName: senderName,
+        joineeName: receiverName,
+        callerPeerId,
+        roomId,
+      };
 
-      io.to(`user:${receiverId}`).emit('incoming-video-call', {
+      io.to(userRoom(receiverId)).emit('incoming-video-call', {
         callerId: senderId,
         payload,
         message: 'Incoming call from ' + senderName,
@@ -119,27 +116,23 @@ function initializeSocketServer(httpServer) {
         data: { payload },
         message: 'Call initiated by ' + senderName + ' for ' + receiverId,
       });
-    });
+    };
 
-    socket.on('decline-call-invite', async (data, acknowledge) => {
+    // Receiver rejects the call: tell both sides and tear down the room.
+    const handleDeclineCallInvite = async (data, acknowledge) => {
       const { callerId, joineeId, joineeName, roomId } = data;
 
-      io.to(`user:${callerId}`)
-        .to(`user:${joineeId}`)
+      io.to(userRoom(callerId))
+        .to(userRoom(joineeId))
         .emit('declining-invite', {
-          payload: {
-            callerId,
-            joineeId,
-            roomId,
-            isCallDeclined: true,
-          },
+          payload: { callerId, joineeId, roomId, isCallDeclined: true },
           message: 'Call was declined by ' + joineeName,
         });
 
       // A Socket.IO room is only removed when its last socket leaves it,
       // so make the caller's socket(s) leave to actually clean it up.
       if (roomId) {
-        io.in(`user:${callerId}`).socketsLeave(roomId);
+        io.in(userRoom(callerId)).socketsLeave(roomId);
         roomPeerIds.delete(roomId);
       }
 
@@ -148,55 +141,61 @@ function initializeSocketServer(httpServer) {
         data: '',
         message: 'Call initiated by sender was declined by ' + joineeName,
       });
-    });
+    };
 
-    socket.on('join-call-invite', async (data, acknowledge) => {
-      const { callerId, joineeId, callerName, joineeName, roomId, joineerPeerId } = data;
+    // Receiver accepts: join the room, then send both users the call details.
+    const handleJoinCallInvite = async (data, acknowledge) => {
+      const { callerId, joineeId, callerName, joineeName, roomId, joineePeerId } = data;
 
-      // Without this guard, socket.join(undefined) would put users in a room literally named "undefined"
       if (!roomId) {
         acknowledge({ success: false, message: 'roomId is required to join a call' });
         return;
       }
 
-      const payload = { callerId, joineeId, callerName, joineeName, roomId };
-
       socket.join(roomId);
 
       const peerInfo = roomPeerIds.get(roomId) || {};
       const callerPeerId = data.callerPeerId || peerInfo.callerPeerId;
-      roomPeerIds.set(roomId, { callerPeerId, joineerPeerId });
+      roomPeerIds.set(roomId, { callerPeerId, joineePeerId });
 
-      const joinedSocketCount = io.sockets.adapter.rooms.get(roomId)?.size ?? 0;
-      const bothUsersJoined = joinedSocketCount >= 2;
+      const socketsInRoom = io.sockets.adapter.rooms.get(roomId)?.size ?? 0;
+      const bothUsersJoined = socketsInRoom >= 2;
 
       console.log(
-        `[CALL] Joinee joined room ${roomId} | joineeId=${joineeId} (${joineeName}) | joineerPeerId=${joineerPeerId} | callerId=${callerId} (${callerName}) | callerPeerId=${callerPeerId} | socketsInRoom=${joinedSocketCount}`
+        `[CALL] Joinee joined room ${roomId} | joineeId=${joineeId} (${joineeName}) | joineePeerId=${joineePeerId} | callerId=${callerId} (${callerName}) | callerPeerId=${callerPeerId} | socketsInRoom=${socketsInRoom}`
       );
       console.log(
-        `[CALL] ${bothUsersJoined ? 'Both users have joined the room — ready to initiate the call' : 'Waiting for the other user to join the room'} | roomId=${roomId} | caller=${callerName} [${callerId}/${callerPeerId}] | joinee=${joineeName} [${joineeId}/${joineerPeerId}]`
+        `[CALL] ${
+          bothUsersJoined
+            ? 'Both users have joined the room — ready to initiate the call'
+            : 'Waiting for the other user to join the room'
+        } | roomId=${roomId}`
       );
 
-      io.to(`user:${joineeId}`).emit('join-call-room', {
-        callerId,
-        payload,
-        message: 'Joinee has accepted the call & joined the room for video interaction',
-      });
+      const clientPayload = {
+        callerInformation: { callerId, callerPeerId, callerName },
+        joineeInformation: { joineeId, joineePeerId, joineeName },
+        roomId,
+        roomInformation: {
+          [callerId]: { userId: callerId, name: callerName, peerId: callerPeerId },
+          [joineeId]: { userId: joineeId, name: joineeName, peerId: joineePeerId },
+        },
+      };
 
-      // Now both users are in the same room, so this reaches the caller as well
-      io.to(roomId).emit('starting-call', {
-        payload,
-        message: `${joineeName} has joined the call which was started by ${callerName}`,
-      });
+      const message = `${joineeName} has joined the call which was started by ${callerName}`;
+
+      // Both users are now in the room, so both receive the call details.
+      io.to(roomId).emit('starting-call', { payload: clientPayload, message });
 
       acknowledge({
         success: true,
-        data: { payload },
+        data: { payload: clientPayload },
         message: `${joineeName} has joined the call which was initiated by ${callerName}`,
       });
-    });
+    };
 
-    socket.on('leave-call', async (data, acknowledge) => {
+    // Either participant hangs up: remove them from the room and notify the other.
+    const handleLeaveCall = async (data, acknowledge) => {
       const { callerId, joineeId, roomId } = data || {};
 
       if (!roomId) {
@@ -211,7 +210,7 @@ function initializeSocketServer(httpServer) {
       }
 
       // Remove all of this user's sockets (tabs) from the call room and clean the map
-      io.in(`user:${userId}`).socketsLeave(roomId);
+      io.in(userRoom(userId)).socketsLeave(roomId);
       roomPeerIds.delete(roomId);
 
       // Notify the other participant that the call has ended
@@ -229,7 +228,17 @@ function initializeSocketServer(httpServer) {
         data: { roomId },
         message: 'Left the call room',
       });
-    });
+    };
+
+    // ───────────────────────── Event registration ─────────────────────────
+
+    socket.on('friend-request:accept', handleFriendRequestAccept);
+    socket.on('send-message', handleSendMessage);
+
+    socket.on('video-call-invite', handleVideoCallInvite);
+    socket.on('decline-call-invite', handleDeclineCallInvite);
+    socket.on('join-call-invite', handleJoinCallInvite);
+    socket.on('leave-call', handleLeaveCall);
   });
 
   return io;

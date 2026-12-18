@@ -64,11 +64,9 @@ export async function loginController(req, res) {
 
     const { databaseResponseData, accessToken, refreshToken } = await loginService(email, password);
 
-    const isProduction = process.env.NODE_ENV === 'production';
     const options = {
       httpOnly: true,
-      secure: isProduction,
-      sameSite: isProduction ? 'none' : 'lax',
+      sameSite: 'lax',
       path: '/',
       maxAge: 30 * 24 * 60 * 60 * 1000,
     };
@@ -99,6 +97,26 @@ export async function loginController(req, res) {
         )
       );
   }
+}
+
+export async function logoutController(req, res) {
+  // Clear the refresh-token cookie using the same options it was set with.
+  return res
+    .status(StatusCodes.OK)
+    .clearCookie('refreshToken', {
+      httpOnly: true,
+      sameSite: 'lax',
+      path: '/',
+    })
+    .json(
+      new AppResponse(
+        StatusCodes.OK,
+        ReasonPhrases.OK,
+        'User was logged out successfully',
+        '',
+        {}
+      )
+    );
 }
 
 export async function refreshTokensController(req, res) {

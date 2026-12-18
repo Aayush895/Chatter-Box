@@ -18,7 +18,7 @@ import { v0routerInstance } from './routes/index.route.js';
 const app = express();
 const httpServer = createServer(app);
 
-const peerServer = PeerServer({
+PeerServer({
   port: LOCAL_PEER_SERVER_PORT,
   path: LOCAL_PEER_SERVER_PATH,
 });

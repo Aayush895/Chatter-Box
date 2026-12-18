@@ -17,6 +17,7 @@ function IncomingCall() {
 
   const callerName = useSelector((state) => state.calls.callerName);
   const callerId = useSelector((state) => state.calls.callerId);
+  const callerPeerId = useSelector((state) => state.calls.callerPeerId);
   const joineeId = useSelector((state) => state.calls.joineeId);
   const joineeName = useSelector((state) => state.calls.joineeName);
   const roomId = useSelector((state) => state.calls.roomId);
@@ -62,8 +63,9 @@ function IncomingCall() {
         joineeId,
         callerName,
         joineeName,
+        callerPeerId,
         roomId,
-        joineerPeerId: peerId,
+        joineePeerId: peerId,
       },
     });
   }

@@ -11,9 +11,7 @@ function SelfUserCard({ userInfo }) {
           <p className="truncate">{userInfo.userName}</p>
         </div>
       </div>
-      <div className="p-2 rounded-md cursor-pointer transition-colors duration-200 hover:bg-[#241E38]">
-        <SettingsMenu />
-      </div>
+      <SettingsMenu />
     </div>
   );
 }

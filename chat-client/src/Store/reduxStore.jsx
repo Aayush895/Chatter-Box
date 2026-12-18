@@ -12,7 +12,12 @@ const reduxStore = configureStore({
     calls: callReducer,
   },
   middleware: (getDefaultMiddleware) => {
-    return getDefaultMiddleware().concat(socketMiddleware(SOCKET_ENDPOINT));
+    return getDefaultMiddleware({
+      serializableCheck: {
+        ignoredActions: ['calls/setUserStream'],
+        ignoredPaths: ['calls.currentRoomInformation'],
+      },
+    }).concat(socketMiddleware(SOCKET_ENDPOINT));
   },
 });
 
