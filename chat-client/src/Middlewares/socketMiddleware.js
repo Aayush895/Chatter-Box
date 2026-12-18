@@ -69,6 +69,12 @@ export function socketMiddleware(url) {
             console.log('Logging after the invite was accepted: ', data);
           });
 
+          socket?.on('call-ended', (data) => {
+            storeApi.dispatch({ type: 'calls/resetCallState' });
+
+            console.log('Logging after the call ended: ', data);
+          });
+
           socket.on('connect_error', (err) => {
             console.log(`connect_error due to ${err.message}`);
           });
@@ -127,6 +133,14 @@ export function socketMiddleware(url) {
         case 'calls/joinCall': {
           socket?.emit('join-call-invite', action.payload, (response) => {
             console.log('Logging after the call invite is accepted: ', response);
+          });
+
+          break;
+        }
+
+        case 'calls/leaveCall': {
+          socket?.emit('leave-call', action.payload, (response) => {
+            console.log('Logging after leaving the call: ', response);
           });
 
           break;

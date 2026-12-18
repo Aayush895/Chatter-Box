@@ -51,7 +51,7 @@ function Signup({ setIsLogin }) {
           autoClose: 2000,
           closeOnClick: true,
           pauseOnHover: true,
-          theme: 'colored',
+          theme: 'dark',
           transition: Slide,
         });
       },

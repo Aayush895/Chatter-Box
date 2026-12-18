@@ -1,19 +1,27 @@
 import express from 'express';
 import { createServer } from 'http';
-import { ExpressPeerServer } from 'peer';
+import { PeerServer } from 'peer';
 import cors from 'cors';
 import morgan from 'morgan';
 import cookieParser from 'cookie-parser';
 import sequelize from './config/databaseConfig.js';
 import initializeSocketServer from './sockets/socket.js';
-import { CORSCONFIG, LOCAL_PEER_SERVER_PATH, PORT } from './config/serverConfig.js';
+import {
+  CORSCONFIG,
+  LOCAL_PEER_SERVER_PATH,
+  LOCAL_PEER_SERVER_PORT,
+  PORT,
+} from './config/serverConfig.js';
 import logger from '../logger.js';
 import { v0routerInstance } from './routes/index.route.js';
 // Setup a basic express server
 const app = express();
 const httpServer = createServer(app);
 
-const peerServer = ExpressPeerServer(httpServer);
+const peerServer = PeerServer({
+  port: LOCAL_PEER_SERVER_PORT,
+  path: LOCAL_PEER_SERVER_PATH,
+});
 
 app.use(cookieParser());
 app.use(cors(CORSCONFIG));
@@ -38,7 +46,7 @@ app.use(
 
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
-app.use(LOCAL_PEER_SERVER_PATH, peerServer);
+
 const io = initializeSocketServer(httpServer);
 
 // Assign io to the app object as an object property so that socket server instance can be accessed in the controller as well.

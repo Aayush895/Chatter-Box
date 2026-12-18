@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router';
 import { useMutation } from '@tanstack/react-query';
 import UserContext from '../../Context/UserContext';
 import { loginUser } from '../../Apis/authApi';
+import { setStoredAccessToken } from '../../Apis/axiosConfig';
 
 export function useLoginUserMutation(userInformation) {
   const { userInfo, setUserInfo } = useContext(UserContext);
@@ -13,7 +14,7 @@ export function useLoginUserMutation(userInformation) {
       return userResponse;
     },
     onSuccess: (data) => {
-      localStorage.setItem('accessToken', JSON.stringify(data.data.accessToken));
+      setStoredAccessToken(data.data.accessToken);
       setUserInfo({
         ...userInfo,
         userName: data.data.userName,

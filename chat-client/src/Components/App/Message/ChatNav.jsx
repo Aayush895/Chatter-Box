@@ -2,7 +2,7 @@ import { useContext, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate, useLocation } from 'react-router';
 import UserContext from '../../../Context/UserContext';
-import { getInitials } from '../../../../utitlity';
+import { getInitials, getPeerId } from '../../../../utitlity';
 import { IoVideocamOutline } from 'react-icons/io5';
 import { MdMoreVert } from 'react-icons/md';
 
@@ -22,6 +22,16 @@ function ChatNav() {
   const initials = getInitials(receiverName);
 
   function handleInitiateVideoCall() {
+    const currCallerPeer = getPeerId();
+
+    if (currCallerPeer.open) {
+      sendInvite(currCallerPeer.id);
+    } else {
+      currCallerPeer.on('open', sendInvite);
+    }
+  }
+
+  function sendInvite(currCallerPeerId) {
     dispatch({
       type: 'calls/callInvite',
       payload: {
@@ -29,6 +39,7 @@ function ChatNav() {
         senderName: userInfo.userName,
         receiverId,
         receiverName,
+        callerPeerId: currCallerPeerId,
       },
     });
   }

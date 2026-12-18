@@ -13,6 +13,10 @@ function initializeSocketServer(httpServer) {
     cors: 'http://localhost:5173',
   });
 
+  // Track the PeerJS ids exchanged for each call room so the handlers can log
+  // when both the caller and joinee are present and ready to start the call.
+  const roomPeerIds = new Map();
+
   io.use(jwtAuthSocketMiddleware);
 
   io.on('connection', socket => {
@@ -78,10 +82,11 @@ function initializeSocketServer(httpServer) {
     });
 
     socket.on('video-call-invite', async (data, acknowledge) => {
-      const { senderId, senderName, receiverId, receiverName } = data;
+      const { senderId, senderName, receiverId, receiverName, callerPeerId } = data;
 
       // The room is created once, here. Everyone else learns its name from this payload.
       const roomId = `${uuidv4()}-${senderId}-${receiverId}`;
+      roomPeerIds.set(roomId, { callerPeerId, joineerPeerId: null });
 
       const payload = {
         callerId: senderId,
@@ -92,6 +97,10 @@ function initializeSocketServer(httpServer) {
       };
 
       socket.join(roomId);
+
+      console.log(
+        `[CALL] Caller joined room ${roomId} | callerId=${senderId} (${senderName}) | callerPeerId=${callerPeerId} | waiting for joineeId=${receiverId} (${receiverName})`
+      );
 
       io.to(`user:${senderId}`).emit('join-call-room', {
         callerId: senderId,
@@ -131,6 +140,7 @@ function initializeSocketServer(httpServer) {
       // so make the caller's socket(s) leave to actually clean it up.
       if (roomId) {
         io.in(`user:${callerId}`).socketsLeave(roomId);
+        roomPeerIds.delete(roomId);
       }
 
       acknowledge({
@@ -141,7 +151,7 @@ function initializeSocketServer(httpServer) {
     });
 
     socket.on('join-call-invite', async (data, acknowledge) => {
-      const { callerId, joineeId, callerName, joineeName, roomId } = data;
+      const { callerId, joineeId, callerName, joineeName, roomId, joineerPeerId } = data;
 
       // Without this guard, socket.join(undefined) would put users in a room literally named "undefined"
       if (!roomId) {
@@ -152,6 +162,20 @@ function initializeSocketServer(httpServer) {
       const payload = { callerId, joineeId, callerName, joineeName, roomId };
 
       socket.join(roomId);
+
+      const peerInfo = roomPeerIds.get(roomId) || {};
+      const callerPeerId = data.callerPeerId || peerInfo.callerPeerId;
+      roomPeerIds.set(roomId, { callerPeerId, joineerPeerId });
+
+      const joinedSocketCount = io.sockets.adapter.rooms.get(roomId)?.size ?? 0;
+      const bothUsersJoined = joinedSocketCount >= 2;
+
+      console.log(
+        `[CALL] Joinee joined room ${roomId} | joineeId=${joineeId} (${joineeName}) | joineerPeerId=${joineerPeerId} | callerId=${callerId} (${callerName}) | callerPeerId=${callerPeerId} | socketsInRoom=${joinedSocketCount}`
+      );
+      console.log(
+        `[CALL] ${bothUsersJoined ? 'Both users have joined the room — ready to initiate the call' : 'Waiting for the other user to join the room'} | roomId=${roomId} | caller=${callerName} [${callerId}/${callerPeerId}] | joinee=${joineeName} [${joineeId}/${joineerPeerId}]`
+      );
 
       io.to(`user:${joineeId}`).emit('join-call-room', {
         callerId,
@@ -169,6 +193,41 @@ function initializeSocketServer(httpServer) {
         success: true,
         data: { payload },
         message: `${joineeName} has joined the call which was initiated by ${callerName}`,
+      });
+    });
+
+    socket.on('leave-call', async (data, acknowledge) => {
+      const { callerId, joineeId, roomId } = data || {};
+
+      if (!roomId) {
+        acknowledge({ success: false, message: 'roomId is required to leave a call' });
+        return;
+      }
+
+      // Only allow leaving a room this socket is actually a member of
+      if (!socket.rooms.has(roomId)) {
+        acknowledge({ success: false, message: 'You are not in this call room' });
+        return;
+      }
+
+      // Remove all of this user's sockets (tabs) from the call room and clean the map
+      io.in(`user:${userId}`).socketsLeave(roomId);
+      roomPeerIds.delete(roomId);
+
+      // Notify the other participant that the call has ended
+      io.to(roomId).emit('call-ended', {
+        payload: { callerId, joineeId, roomId },
+        message: 'The other participant left the call',
+      });
+
+      console.log(
+        `[CALL] User left room ${roomId} | userId=${userId} | callerId=${callerId} | joineeId=${joineeId}`
+      );
+
+      acknowledge({
+        success: true,
+        data: { roomId },
+        message: 'Left the call room',
       });
     });
   });

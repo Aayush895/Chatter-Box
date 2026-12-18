@@ -3,8 +3,9 @@ import { useSelector, useDispatch } from 'react-redux';
 import { useNavigate, useLocation } from 'react-router';
 import { resetCallState } from '../../../Slices/callSlice';
 import { TbPhone, TbVideo } from 'react-icons/tb';
-import { getInitials } from '../../../../utitlity';
+import { getInitials, getPeerId } from '../../../../utitlity';
 import UserContext from '../../../Context/UserContext';
+import OnGoingCall from './OnGoingCall';
 
 function IncomingCall() {
   const { userInfo } = useContext(UserContext);
@@ -38,6 +39,22 @@ function IncomingCall() {
   }
 
   function handleAcceptCall() {
+    const joineePeer = getPeerId();
+    if (joineePeer.open) {
+      joinCall(joineePeer.id);
+      return;
+    }
+    let hasJoined = false;
+
+    function handlePeerOpen(peerId) {
+      if (hasJoined) return;
+      hasJoined = true;
+      joinCall(peerId);
+    }
+    joineePeer.on('open', handlePeerOpen);
+  }
+
+  function joinCall(peerId) {
     dispatch({
       type: 'calls/joinCall',
       payload: {
@@ -46,8 +63,17 @@ function IncomingCall() {
         callerName,
         joineeName,
         roomId,
+        joineerPeerId: peerId,
       },
     });
+  }
+
+  function handleLeaveCall() {
+    dispatch({
+      type: 'calls/leaveCall',
+      payload: { callerId, joineeId, roomId },
+    });
+    navigate('/welcome', { replace: true });
   }
 
   useEffect(() => {
@@ -57,6 +83,12 @@ function IncomingCall() {
       return;
     }
   }, [isCallInviteRejected]);
+
+  useEffect(() => {
+    if (!roomId && location.pathname === '/call') {
+      navigate('/welcome', { replace: true });
+    }
+  }, [roomId, location.pathname, navigate]);
 
   return (
     <>
@@ -124,7 +156,7 @@ function IncomingCall() {
         </div>
       ) : (
         (callerId == userInfo?.userId || joineeId == userInfo?.userId) && (
-          <p>Video call has started</p>
+          <OnGoingCall onLeave={handleLeaveCall} />
         )
       )}
     </>

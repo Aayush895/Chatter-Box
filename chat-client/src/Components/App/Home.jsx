@@ -7,7 +7,7 @@ import UserContext from '../../Context/UserContext';
 import ChatList from './WelcomeDashboard/ChatList';
 import WelcomeBanner from './WelcomeDashboard/WelcomeBanner';
 import ChatLayout from './Message/ChatLayout';
-import { getErrorMessage } from '../../../utitlity';
+import { getStoredAccessToken, setStoredAccessToken } from '../../Apis/axiosConfig';
 
 // TODO: Need to show an acknowledgement that the user loggedin successfully and need to add a loader b/w login and home page
 function Home() {
@@ -29,47 +29,33 @@ function Home() {
   const isCallInviteAccepted = useSelector((state) => state.calls.isCallInviteAccepted);
   const joineeId = useSelector((state) => state.calls.joineeId);
 
-  const getStoredToken = () => {
-    try {
-      return JSON.parse(localStorage.getItem('accessToken'));
-    } catch {
-      return null;
-    }
-  };
-
-  const accessToken = getStoredToken();
+  const accessToken = getStoredAccessToken();
 
   const { data, isError, error } = useWelcomeQuery(accessToken);
 
-  // UseEffect when there is an error
+  // Clear the in-memory session when the backend rejects the credentials.
   useEffect(() => {
-    if (isError) {
-      const { status, description } = getErrorMessage(error);
-      navigate('/', {
-        state: {
-          errorDescription: description,
-          status: status,
-        },
-      });
-      localStorage.removeItem('accessToken');
+    if (isError && error?.response?.status === 401) {
       setUserInfo({
         userId: null,
         userName: '',
         email: '',
         accessToken: '',
       });
-      return;
     }
   }, [isError, error]);
 
   // useEffect if the login is successful
   useEffect(() => {
+    if (!data?.data) return;
+
+    setStoredAccessToken(data.data.accessToken);
     setUserInfo({
       ...userInfo,
-      userId: data?.data?.userInfo?.userId,
-      userName: data?.data?.userInfo?.userName,
-      email: data?.data?.userInfo?.email,
-      accessToken: data?.data?.accessToken,
+      userId: data.data.userInfo?.userId,
+      userName: data.data.userInfo?.userName,
+      email: data.data.userInfo?.email,
+      accessToken: data.data.accessToken,
     });
   }, [data]);
 
@@ -84,7 +70,7 @@ function Home() {
             autoClose: 2000,
             closeOnClick: true,
             pauseOnHover: true,
-            theme: 'colored',
+            theme: 'dark',
             transition: Slide,
           }
         );
@@ -96,7 +82,7 @@ function Home() {
             autoClose: 2000,
             closeOnClick: true,
             pauseOnHover: true,
-            theme: 'colored',
+            theme: 'dark',
             transition: Slide,
           }
         );
@@ -133,10 +119,10 @@ function Home() {
       return;
     }
 
-    if (joineeId == data?.data?.userInfo?.userId && isCallInviteAccepted) {
-      navigate('/call');
-      return;
-    }
+    // if (joineeId == data?.data?.userInfo?.userId && isCallInviteAccepted) {
+    //   navigate('/call');
+    //   return;
+    // }
   }, [incomingCall, joineeId, isCallInviteAccepted]);
 
   return (
@@ -149,7 +135,7 @@ function Home() {
           <WelcomeBanner username={data?.data?.userInfo?.userName} />
         )}
       </div>
-      <ToastContainer />
+      <ToastContainer theme="dark" position="top-right" transition={Slide} />
     </>
   );
 }

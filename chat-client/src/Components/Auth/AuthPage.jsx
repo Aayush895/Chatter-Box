@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router';
-import { Bounce, ToastContainer, toast } from 'react-toastify';
+import { Slide, ToastContainer, toast } from 'react-toastify';
 import BrandPanel from './BrandPanel';
 import Registration from './Registration';
 
@@ -16,7 +16,8 @@ function AuthPage() {
         autoClose: 3000,
         closeOnClick: true,
         pauseOnHover: true,
-        transition: Bounce,
+        theme: 'dark',
+        transition: Slide,
       });
 
       navigate(location.pathname, { replace: true, state: null });
@@ -29,7 +30,7 @@ function AuthPage() {
         <div className="divider divider-horizontal hidden lg:flex m-0"></div>
         <Registration />
       </div>
-      <ToastContainer />
+      <ToastContainer theme="dark" position="top-right" transition={Slide} />
     </>
   );
 }

@@ -18,7 +18,7 @@ function SearchResultDialog({ users, isLoading, setSearchResultDialog }) {
           autoClose: 2000,
           closeOnClick: true,
           pauseOnHover: true,
-          theme: 'colored',
+          theme: 'dark',
           transition: Slide,
         });
       },

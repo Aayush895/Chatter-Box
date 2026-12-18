@@ -1,3 +1,52 @@
 @import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
 @import 'tailwindcss';
 @plugin "daisyui";
+
+.Toastify__toast {
+  --toastify-font-family: 'Inter', sans-serif;
+  --toastify-color-dark: #1a1628;
+  --toastify-text-color-dark: #f3f1f7;
+  --toastify-color-progress-dark: #ff6b4d;
+  background: #1a1628;
+  border: 1px solid #2c2640;
+  border-radius: 12px;
+  color: #f3f1f7;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+}
+
+.Toastify__toast-container {
+  --toastify-font-family: 'Inter', sans-serif;
+}
+
+.Toastify__toast-icon svg {
+  fill: #ff6b4d;
+}
+
+.Toastify__toast--success {
+  border-color: rgba(94, 234, 212, 0.35);
+}
+
+.Toastify__toast--success .Toastify__toast-icon svg {
+  fill: #5eead4;
+}
+
+.Toastify__toast--success .Toastify__progress-bar {
+  background: #5eead4;
+}
+
+.Toastify__toast--error {
+  border-color: rgba(229, 72, 77, 0.45);
+}
+
+.Toastify__toast--error .Toastify__toast-icon svg {
+  fill: #e5484d;
+}
+
+.Toastify__toast--error .Toastify__progress-bar {
+  background: #e5484d;
+}
+
+.Toastify__close-button {
+  color: #9992ac;
+  opacity: 1;
+}

@@ -11,3 +11,9 @@ export async function loginUser(userInfo) {
 
   return serverResponse.data;
 }
+
+export async function refreshAccessToken() {
+  const serverResponse = await axiosInstance.get('/refresh');
+
+  return serverResponse.data;
+}

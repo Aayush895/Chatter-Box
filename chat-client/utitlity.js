@@ -1,4 +1,5 @@
 // List of utitlity functions:
+import { Peer } from 'peerjs';
 
 export function getInitials(userName, fallback = '?') {
   const WORD_REGEX = /[A-Z]?[a-z]+|[A-Z]+(?![a-z])/g;
@@ -65,4 +66,18 @@ export function getErrorMessage(error) {
 
   // Stage 3: failed before sending
   return { status: 'Error', description: error.message };
+}
+
+let peer = null;
+export function getPeerId() {
+  if (!peer || peer.destroyed) {
+    peer = new Peer({
+      host: import.meta.env.VITE_PEER_HOST,
+      port: import.meta.env.VITE_PEER_PORT,
+      path: import.meta.env.VITE_LOCAL_PEER_SERVER_PATH,
+      secure: false,
+    });
+  }
+
+  return peer;
 }
