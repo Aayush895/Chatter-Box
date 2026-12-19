@@ -13,7 +13,11 @@ function SearchUsers() {
 
   function handleSearchQuery(e) {
     const { value } = e.target;
-    if (value.trim().length == 0) return;
+    if (value.trim().length == 0) {
+      setUserSearchQuery('');
+      setSearchResultDialog(false);
+      return;
+    }
     setUserSearchQuery(value);
     setSearchResultDialog(true);
   }

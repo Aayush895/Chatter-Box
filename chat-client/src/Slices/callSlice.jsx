@@ -13,6 +13,7 @@ const initialState = {
   isIncomingCall: false,
   isCallInviteAccepted: false,
   isCallInviteRejected: false,
+  isCallInviteRejectedByCaller: false,
   currentRoomInformation: null, // { [userId]: { userId, name, peerId, stream } }
 };
 
@@ -104,6 +105,7 @@ const callSlice = createSlice({
       state.isIncomingCall = true;
       state.isCallInviteAccepted = false;
       state.isCallInviteRejected = false;
+      state.isCallInviteRejectedByCaller = false;
       state.callerId = payload.callerId;
       state.callerPeerId = payload.callerPeerId ?? null;
       state.callerName = payload.callerName;
@@ -143,6 +145,11 @@ const callSlice = createSlice({
       state.isCallInviteRejected = true;
     },
 
+    // The caller ended the call: flag it so both sides can leave the call screen.
+    callEndedByCaller: function (state) {
+      state.isCallInviteRejectedByCaller = true;
+    },
+
     // Attach a media stream to one participant (ignored if they aren't in the room).
     setUserStream: function (state, { payload }) {
       const participant = state.currentRoomInformation?.[String(payload.userId)];
@@ -164,6 +171,7 @@ export const {
   isIncomingCallStatus,
   acceptInvite,
   rejectInvite,
+  callEndedByCaller,
   setUserStream,
   leaveCall,
   resetCallState,

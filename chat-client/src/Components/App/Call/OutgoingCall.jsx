@@ -1,23 +1,41 @@
 import { useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { TbPhone } from 'react-icons/tb';
-import { callDeclinedByCaller, resetCallState } from '../../../Slices/callSlice';
+import { resetCallState } from '../../../Slices/callSlice';
 import { getInitials } from '../../../../utitlity';
-import { useNavigate } from 'react-router';
+import { useNavigate, useLocation } from 'react-router';
 
 function OutgoingCall() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const location = useLocation();
 
+  const roomId = useSelector((state) => state.calls.roomId);
+  const callerId = useSelector((state) => state.calls.callerId);
+  const callerName = useSelector((state) => state.calls.callerName);
+  const callerAvatarUrl = useSelector((state) => state.calls.callerAvatarUrl);
+  const joineeId = useSelector((state) => state.calls.joineeId);
   const joineeName = useSelector((state) => state.calls.joineeName);
   const joineeAvatarUrl = useSelector((state) => state.calls.joineeAvatarUrl);
   const isCallInviteRejectedByCaller = useSelector(
     (state) => state.calls.isCallInviteRejectedByCaller
   );
+
   const joineeInitals = getInitials(joineeName);
 
   function handleEndCall() {
-    dispatch(callDeclinedByCaller());
+    dispatch({
+      type: 'calls/callDeclinedByCaller',
+      payload: {
+        callerId,
+        callerName,
+        callerAvatarUrl,
+        joineeId,
+        joineeName,
+        joineeAvatarUrl,
+        roomId,
+      },
+    });
   }
 
   useEffect(() => {

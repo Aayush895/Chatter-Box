@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useDispatch } from 'react-redux';
 import { BrowserRouter, Routes, Route, useLocation, useNavigate } from 'react-router';
 import { useHealthQuery } from '../../Hooks/Queries/useHealthQuery';
 import UserContext from '../../Context/UserContext';
@@ -9,7 +10,7 @@ import SocketLayout from '../App/SocketLayout';
 import AppLoader from '../AppLoader';
 import { getErrorMessage } from '../../../utitlity';
 import AppError from '../AppError';
-import IncomingCall from '../App/Call/IncomingCall';
+import Call from '../App/Call/Call';
 import {
   clearStoredAccessToken,
   getStoredAccessToken,
@@ -17,30 +18,35 @@ import {
   setStoredAccessToken,
 } from '../../Apis/axiosConfig';
 import { refreshAccessToken } from '../../Apis/authApi';
+import { resetMessages } from '../../Slices/messagesSlice';
+import { resetNotifications } from '../../Slices/notificationSlice';
+import { resetCallState } from '../../Slices/callSlice';
 
 function AuthSession() {
+  const dispatch = useDispatch();
   const navigate = useNavigate();
   const location = useLocation();
   const hasBootstrapped = useRef(false);
 
   // Any protected request that comes back as 401 sends the user back to login.
   useEffect(() => {
-    function handleUnauthorized(event) {
+    function handleUnauthorized() {
       if (window.location.pathname === '/') return;
 
+      dispatch(resetMessages());
+      dispatch(resetNotifications());
+      dispatch(resetCallState());
       navigate('/', {
         replace: true,
         state: {
-          status: 'Unauthorized',
-          errorDescription:
-            event.detail?.description || 'Your session has expired. Please log in again.',
+          errorDescription: 'User got logged out',
         },
       });
     }
 
     window.addEventListener('auth:unauthorized', handleUnauthorized);
     return () => window.removeEventListener('auth:unauthorized', handleUnauthorized);
-  }, [navigate]);
+  }, [navigate, dispatch]);
 
   // Restore an existing session on a hard refresh of the login page.
   useEffect(() => {
@@ -67,11 +73,14 @@ function AuthSession() {
         navigate('/welcome', { replace: true });
       } catch {
         clearStoredAccessToken();
+        dispatch(resetMessages());
+        dispatch(resetNotifications());
+        dispatch(resetCallState());
       }
     }
 
     restoreSession();
-  }, [location.pathname, navigate]);
+  }, [location.pathname, navigate, dispatch]);
 
   return null;
 }
@@ -82,7 +91,7 @@ function Main() {
     userName: '',
     email: '',
     avatarUrl: '',
-    accessToken: '',
+    accessToken: getStoredAccessToken() || '',
   });
 
   const [apiError, setApiError] = useState({
@@ -114,7 +123,7 @@ function Main() {
             <Route path="/" element={<App />} />
             <Route element={<SocketLayout />}>
               <Route path="/welcome" element={<Home />} />
-              <Route path="/call" element={<IncomingCall />} />
+              <Route path="/call" element={<Call />} />
             </Route>
           </Routes>
         </UserContext>

@@ -1,4 +1,5 @@
 import { io } from 'socket.io-client';
+import { toast } from 'react-toastify';
 
 export function socketMiddleware(url) {
   return (storeApi) => {
@@ -69,6 +70,15 @@ export function socketMiddleware(url) {
             console.log('Logging after the invite was accepted: ', data);
           });
 
+          socket?.on('call-ended-by-caller', (data) => {
+            storeApi.dispatch({
+              type: 'calls/callEndedByCaller',
+              payload: data.payload,
+            });
+
+            console.log('Logging after the call was ended by the caller: ', data);
+          });
+
           socket?.on('call-ended', (data) => {
             storeApi.dispatch({ type: 'calls/resetCallState' });
 
@@ -92,6 +102,10 @@ export function socketMiddleware(url) {
 
         case 'notifications/acceptFriendRequest': {
           socket?.emit('friend-request:accept', action.payload, (response) => {
+            if (!response?.success) {
+              toast.error('Could not accept the friend request. Please try again.');
+            }
+
             console.log(
               'Logging message from the server for accepting friend request: ',
               response
@@ -102,6 +116,10 @@ export function socketMiddleware(url) {
 
         case 'messages/sendMessage': {
           socket?.emit('send-message', action.payload, (response) => {
+            if (!response?.success) {
+              toast.error('Could not send the message. Please try again.');
+            }
+
             console.log(
               'Logging message from the server for send-message event: ',
               response
@@ -113,6 +131,11 @@ export function socketMiddleware(url) {
 
         case 'calls/callInvite': {
           socket?.emit('video-call-invite', action.payload, (response) => {
+            if (!response?.success) {
+              toast.error('Could not start the video call. Please try again.');
+              return;
+            }
+
             storeApi.dispatch({
               type: 'calls/isIncomingCallStatus',
               payload: response.data.payload,
@@ -124,6 +147,10 @@ export function socketMiddleware(url) {
 
         case 'calls/declineCall': {
           socket?.emit('decline-call-invite', action.payload, (response) => {
+            if (!response?.success) {
+              toast.error('Could not decline the call. Please try again.');
+            }
+
             console.log('Logging after declining call invite: ', response);
           });
 
@@ -132,6 +159,10 @@ export function socketMiddleware(url) {
 
         case 'calls/joinCall': {
           socket?.emit('join-call-invite', action.payload, (response) => {
+            if (!response?.success) {
+              toast.error('Could not join the call. Please try again.');
+            }
+
             console.log('Logging after the call invite is accepted: ', response);
           });
 
@@ -140,7 +171,23 @@ export function socketMiddleware(url) {
 
         case 'calls/leaveCall': {
           socket?.emit('leave-call', action.payload, (response) => {
+            if (!response?.success) {
+              toast.error('Could not end the call. Please try again.');
+            }
+
             console.log('Logging after leaving the call: ', response);
+          });
+
+          break;
+        }
+
+        case 'calls/callDeclinedByCaller': {
+          socket?.emit('caller-decline-call', action.payload, (response) => {
+            if (!response?.success) {
+              toast.error('Could not end the call. Please try again.');
+            }
+
+            console.log('Logging after the call was ended by the caller: ', response);
           });
 
           break;

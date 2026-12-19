@@ -10,9 +10,9 @@ function SearchResultDialog({ users, isLoading, setSearchResultDialog }) {
   const friendRequestMutationFn = useFriendRequestMutation(userInfo?.accessToken);
 
   function handleFriendRequest(receiverUserName) {
-    setSearchResultDialog(false);
     friendRequestMutationFn.mutate(receiverUserName, {
       onSuccess: () => {
+        setSearchResultDialog(false);
         toast.success(`Connection request was successfully sent to ${receiverUserName}`, {
           position: 'top-right',
           autoClose: 2000,

@@ -9,10 +9,10 @@ export function useFetchPendingRequests(accessToken) {
     isError,
     refetch: refetchPendingRequests,
   } = useQuery({
-    queryKey: ['fetchPendingRequests'],
+    queryKey: ['fetchPendingRequests', accessToken],
     queryFn: () => fetchPendingRequests(accessToken),
     refetchOnWindowFocus: false,
-    enabled: false,
+    enabled: Boolean(accessToken),
   });
 
   return {

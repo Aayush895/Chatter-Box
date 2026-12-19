@@ -1,13 +1,18 @@
 import { useContext, useState } from 'react';
+import { useDispatch } from 'react-redux';
 import { useNavigate } from 'react-router';
 import { IoIosSettings, IoIosPerson, IoIosLogOut } from 'react-icons/io';
 import { useFetchUserInformation } from '../../../Hooks/Queries/useFetchUserInfomation';
 import UserContext from '../../../Context/UserContext';
 import { clearStoredAccessToken } from '../../../Apis/axiosConfig';
 import { logoutUser } from '../../../Apis/authApi';
+import { resetMessages } from '../../../Slices/messagesSlice';
+import { resetNotifications } from '../../../Slices/notificationSlice';
+import { resetCallState } from '../../../Slices/callSlice';
 import EditProfile from '../../Auth/EditProfile';
 
 function SettingsMenu() {
+  const dispatch = useDispatch();
   const navigate = useNavigate();
   const { userInfo, setUserInfo } = useContext(UserContext);
 
@@ -30,6 +35,9 @@ function SettingsMenu() {
       // Even if the server call fails, clear the local session below.
     } finally {
       clearStoredAccessToken();
+      dispatch(resetMessages());
+      dispatch(resetNotifications());
+      dispatch(resetCallState());
       setUserInfo({
         userId: null,
         userName: '',

@@ -9,10 +9,14 @@ function Call() {
 
   const isIncomingCall = useSelector((state) => state.calls.isIncomingCall);
   const callerId = useSelector((state) => state.calls.callerId);
+  const isCallInviteAccepted = useSelector((state) => state.calls.isCallInviteAccepted);
 
   return (
     <>
-      {userInfo.userId && isIncomingCall && callerId == userInfo.userId ? (
+      {userInfo.userId &&
+      isIncomingCall &&
+      callerId == userInfo.userId &&
+      !isCallInviteAccepted ? (
         <OutgoingCall />
       ) : (
         <IncomingCall />

@@ -3,9 +3,9 @@ import { fetchChats } from '../../Apis/chatApis';
 
 export function useFetchChats(accessToken, senderId, receiverId) {
   const { data: userChats } = useQuery({
-    queryKey: ['chats', senderId, receiverId],
+    queryKey: ['chats', accessToken, senderId, receiverId],
     queryFn: () => fetchChats(accessToken, senderId, receiverId),
-    enabled: Boolean(senderId && receiverId),
+    enabled: Boolean(accessToken && senderId && receiverId),
     refetchOnWindowFocus: false,
   });
 

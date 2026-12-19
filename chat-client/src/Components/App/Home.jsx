@@ -1,24 +1,32 @@
 import { useContext, useEffect } from 'react';
 import { useNavigate } from 'react-router';
-import { useSelector } from 'react-redux';
-import { ToastContainer, toast, Slide } from 'react-toastify';
+import { useDispatch, useSelector } from 'react-redux';
+import { Slide, toast } from 'react-toastify';
 import { useWelcomeQuery } from '../../Hooks/Queries/useWelcomeQuery';
 import UserContext from '../../Context/UserContext';
 import ChatList from './WelcomeDashboard/ChatList';
 import WelcomeBanner from './WelcomeDashboard/WelcomeBanner';
 import ChatLayout from './Message/ChatLayout';
 import { getStoredAccessToken, setStoredAccessToken } from '../../Apis/axiosConfig';
+import {
+  markAcceptedRequestToastShown,
+  clearIncomingRequestData,
+} from '../../Slices/notificationSlice';
 
-// TODO: Need to show an acknowledgement that the user loggedin successfully and need to add a loader b/w login and home page
 function Home() {
   const { userInfo, setUserInfo } = useContext(UserContext);
   const navigate = useNavigate();
+  const dispatch = useDispatch();
   const incomingRequestState = useSelector(
     (state) => state.pendingRequestsNotification.incomingRequest
   );
 
   const lastAcceptedRequestState = useSelector(
     (state) => state.pendingRequestsNotification.lastAcceptedRequestData
+  );
+
+  const isAcceptedRequestToastShown = useSelector(
+    (state) => state.pendingRequestsNotification.isAcceptedRequestToastShown
   );
 
   const isMessageComponentVisible = useSelector(
@@ -63,7 +71,7 @@ function Home() {
 
   // If the request was successfully sent & accepted or declined, then this effect will run
   useEffect(() => {
-    if (lastAcceptedRequestState) {
+    if (lastAcceptedRequestState && !isAcceptedRequestToastShown) {
       if (userInfo.userName === lastAcceptedRequestState.requester.userName) {
         toast.success(
           `${lastAcceptedRequestState.receiver.userName} accepted your friend request`,
@@ -90,6 +98,7 @@ function Home() {
         );
       }
 
+      dispatch(markAcceptedRequestToastShown());
       return;
     }
 
@@ -105,14 +114,21 @@ function Home() {
           autoClose: 2000,
           closeOnClick: true,
           pauseOnHover: true,
-          theme: 'colored',
+          theme: 'dark',
           transition: Slide,
         }
       );
 
+      dispatch(clearIncomingRequestData());
       return;
     }
-  }, [incomingRequestState, lastAcceptedRequestState]);
+  }, [
+    incomingRequestState,
+    lastAcceptedRequestState,
+    isAcceptedRequestToastShown,
+    userInfo.userName,
+    dispatch,
+  ]);
 
   // If a video call has been initiated by the caller, then the user / joinee is redirected to the '/call' route
   useEffect(() => {
@@ -137,7 +153,6 @@ function Home() {
           <WelcomeBanner username={data?.data?.userInfo?.userName} />
         )}
       </div>
-      <ToastContainer theme="dark" position="top-right" transition={Slide} />
     </>
   );
 }

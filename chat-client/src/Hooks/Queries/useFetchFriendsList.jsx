@@ -7,9 +7,9 @@ export function useFetchFriendsList(accessToken) {
     refetch: refetchFriendsList,
     isLoading: hasFriendListLoaded,
   } = useQuery({
-    queryKey: ['friendsList'],
+    queryKey: ['friendsList', accessToken],
     queryFn: () => fetchFriendsList(accessToken),
-    enabled: false,
+    enabled: Boolean(accessToken),
     refetchOnWindowFocus: false,
   });
 

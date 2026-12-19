@@ -10,8 +10,8 @@ function AuthPage() {
 
   useEffect(() => {
     const locationState = location?.state;
-    if (locationState?.status && locationState?.errorDescription) {
-      toast.error(`${locationState.status}: ${locationState.errorDescription}`, {
+    if (locationState?.errorDescription) {
+      toast.error(locationState.errorDescription, {
         position: 'top-right',
         autoClose: 3000,
         closeOnClick: true,

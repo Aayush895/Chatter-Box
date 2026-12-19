@@ -1,25 +1,27 @@
 import { createSlice } from '@reduxjs/toolkit';
 
-const messagesSlice = createSlice({
-  name: 'messages',
-  initialState: {
-    isMessageComponentVisible: false,
+export const messagesInitialState = {
+  isMessageComponentVisible: false,
+  senderId: null,
+  receiverId: null,
+  senderName: '',
+  receiverName: '',
+  receiverAvatarUrl: '',
+  liveMessages: [],
+  previousMessages: [],
+  chatMessage: {
     senderId: null,
     receiverId: null,
-    senderName: '',
-    receiverName: '',
-    receiverAvatarUrl: '',
-    liveMessages: [],
-    previousMessages: [],
-    chatMessage: {
-      senderId: null,
-      receiverId: null,
-      messageType: 'text',
-      messageContent: '',
-      attachmentURL: '',
-      attachmentName: '',
-    },
+    messageType: 'text',
+    messageContent: '',
+    attachmentURL: '',
+    attachmentName: '',
   },
+};
+
+const messagesSlice = createSlice({
+  name: 'messages',
+  initialState: messagesInitialState,
   reducers: {
     showMessageComponent: function (state) {
       state.isMessageComponentVisible = true;
@@ -57,6 +59,14 @@ const messagesSlice = createSlice({
     getPreviousMessages: function (state, previousMessagesPayload) {
       state.previousMessages = previousMessagesPayload.payload;
     },
+    resetMessages: function () {
+      return {
+        ...messagesInitialState,
+        liveMessages: [],
+        previousMessages: [],
+        chatMessage: { ...messagesInitialState.chatMessage },
+      };
+    },
   },
 });
 
@@ -70,6 +80,7 @@ export const {
   getPreviousMessages,
   getReceiverName,
   getReceiverAvatarUrl,
+  resetMessages,
 } = messagesSlice.actions;
 
 export default messagesSlice.reducer;

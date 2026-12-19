@@ -1,13 +1,16 @@
 import { createSlice } from '@reduxjs/toolkit';
 
+const initialState = {
+  isNotificationVisible: false,
+  incomingRequest: [],
+  lastAcceptedRequestData: null,
+  lastDeclinedRequestData: null,
+  isAcceptedRequestToastShown: false,
+};
+
 const pendingRequestsnotificationSlice = createSlice({
   name: 'notifications',
-  initialState: {
-    isNotificationVisible: false,
-    incomingRequest: [],
-    lastAcceptedRequestData: null,
-    lastDeclinedRequestData: null,
-  },
+  initialState,
   reducers: {
     showNotification: function (state) {
       if (state.isNotificationVisible == false) state.isNotificationVisible = true;
@@ -20,9 +23,19 @@ const pendingRequestsnotificationSlice = createSlice({
     },
     storeLastAcceptedRequestedData: function (state, acceptedRequestData) {
       state.lastAcceptedRequestData = acceptedRequestData.payload;
+      state.isAcceptedRequestToastShown = false;
     },
     storeLastDeclinedRequestData: function (state, declinedRequestData) {
       state.lastDeclinedRequestData = declinedRequestData;
+    },
+    markAcceptedRequestToastShown: function (state) {
+      state.isAcceptedRequestToastShown = true;
+    },
+    clearIncomingRequestData: function (state) {
+      state.incomingRequest = [];
+    },
+    resetNotifications: function () {
+      return { ...initialState, incomingRequest: [] };
     },
   },
 });
@@ -33,6 +46,9 @@ export const {
   getIncomingRequestData,
   storeLastAcceptedRequestedData,
   storeLastDeclinedRequestData,
+  markAcceptedRequestToastShown,
+  clearIncomingRequestData,
+  resetNotifications,
 } = pendingRequestsnotificationSlice.actions;
 
 export default pendingRequestsnotificationSlice.reducer;

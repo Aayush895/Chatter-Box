@@ -24,6 +24,9 @@ function IncomingCall() {
   const joineeAvatarUrl = useSelector((state) => state.calls.joineeAvatarUrl);
   const roomId = useSelector((state) => state.calls.roomId);
   const isCallInviteRejected = useSelector((state) => state.calls.isCallInviteRejected);
+  const isCallInviteRejectedByCaller = useSelector(
+    (state) => state.calls.isCallInviteRejectedByCaller
+  );
   const isCallInviteAccepted = useSelector((state) => state.calls.isCallInviteAccepted);
 
   const displayName = callerName;
@@ -83,12 +86,15 @@ function IncomingCall() {
   }
 
   useEffect(() => {
-    if (isCallInviteRejected && location.pathname != '/welcome') {
+    if (
+      (isCallInviteRejected || isCallInviteRejectedByCaller) &&
+      location.pathname != '/welcome'
+    ) {
       dispatch(resetCallState());
       navigate('/welcome', { replace: true });
       return;
     }
-  }, [isCallInviteRejected]);
+  }, [isCallInviteRejected, isCallInviteRejectedByCaller]);
 
   useEffect(() => {
     if (!roomId && location.pathname === '/call') {

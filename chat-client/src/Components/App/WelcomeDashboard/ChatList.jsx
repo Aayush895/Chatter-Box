@@ -1,17 +1,22 @@
-import { useContext, useEffect } from 'react';
+import { useContext, useEffect, useState } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { IoIosNotifications } from 'react-icons/io';
 import { showNotification, hideNotification } from '../../../Slices/notificationSlice';
 import { useFetchPendingRequests } from '../../../Hooks/Queries/useFetchPendingRequests';
 import { useFetchFriendsList } from '../../../Hooks/Queries/useFetchFriendsList';
+import { useFetchUsersQuery } from '../../../Hooks/Queries/useFetchUsersQuery';
+import { useDebounceSearch } from '../../../Hooks/useDebounceSearch';
 import UserContext from '../../../Context/UserContext';
 import Notification from '../Notifications/Notification';
 import UserCard from '../Utils/UserCard';
 import SelfUserCard from '../Utils/SelfUserCard';
+import SearchResultDialog from '../Utils/SearchResultDialog';
 import EmptyFriendsList from './EmptyFriendsList';
 
 function ChatList({ userId }) {
   const { userInfo } = useContext(UserContext);
+  const [userSearchQuery, setUserSearchQuery] = useState('');
+  const [searchResultDialog, setSearchResultDialog] = useState(false);
 
   const isNotificationVisible = useSelector((state) => {
     return state.pendingRequestsNotification.isNotificationVisible;
@@ -28,6 +33,20 @@ function ChatList({ userId }) {
   const { fetchedFriendsListData, refetchFriendsList } = useFetchFriendsList(
     userInfo.accessToken
   );
+
+  const debouncedVal = useDebounceSearch(userSearchQuery);
+  const { data, isLoading } = useFetchUsersQuery(debouncedVal, userInfo.accessToken);
+
+  function handleSearchQuery(e) {
+    const { value } = e.target;
+    if (value.trim().length == 0) {
+      setUserSearchQuery('');
+      setSearchResultDialog(false);
+      return;
+    }
+    setUserSearchQuery(value);
+    setSearchResultDialog(true);
+  }
 
   function handleShowNotification() {
     dispatch(showNotification());
@@ -49,7 +68,7 @@ function ChatList({ userId }) {
   return (
     <div className="relative w-full md:w-[40%] lg:w-[35%] xl:w-[30%] h-screen border-r border-r-slate-800 px-5 py-2 bg-[#1A1628] flex flex-col">
       <div className="flex justify-between items-center mb-7">
-        <div className="gap-2.5 flex items-center">
+        <div className="gap-2.5 flex items-center cursor-pointer">
           <span className="text-[22px] text-[#FF6B4D] rotate-180 inline-block">◡</span>
           <span className="font-['Fraunces',serif] italic font-semibold text-2xl tracking-[-0.01em]">
             Wisp
@@ -73,12 +92,38 @@ function ChatList({ userId }) {
         isLoading={hasRequestsLoaded}
       />
 
-      <div className="w-full mb-10 shrink-0">
-        <input
-          type="text"
-          placeholder="Search conversations"
-          className="input w-full bg-transparent"
-        />
+      <div className="mb-5 w-full shrink-0">
+        <label className="input w-full bg-transparent">
+          <svg
+            className="h-[1em] opacity-50 shrink-0"
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+          >
+            <g
+              strokeLinejoin="round"
+              strokeLinecap="round"
+              strokeWidth="2.5"
+              fill="none"
+              stroke="currentColor"
+            >
+              <circle cx="11" cy="11" r="8"></circle>
+              <path d="m21 21-4.3-4.3"></path>
+            </g>
+          </svg>
+          <input
+            type="search"
+            required
+            placeholder="Search by username or email"
+            onChange={handleSearchQuery}
+          />
+        </label>
+        {userSearchQuery && userSearchQuery.length > 0 && searchResultDialog && (
+          <SearchResultDialog
+            users={data?.data}
+            isLoading={isLoading}
+            setSearchResultDialog={setSearchResultDialog}
+          />
+        )}
       </div>
 
       {fetchedFriendsListData && fetchedFriendsListData.data.length > 0 ? (

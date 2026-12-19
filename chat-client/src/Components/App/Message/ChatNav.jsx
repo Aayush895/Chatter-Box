@@ -16,7 +16,7 @@ function ChatNav() {
   const receiverId = useSelector((state) => state.messages.receiverId);
 
   const callerId = useSelector((state) => state.calls.callerId);
-  const isCallInviteAccepted = useSelector((state) => state.calls.isCallInviteAccepted);
+  const isIncomingCall = useSelector((state) => state.calls.isIncomingCall);
 
   const { userInfo } = useContext(UserContext);
   const dispatch = useDispatch();
@@ -52,13 +52,13 @@ function ChatNav() {
     if (
       userInfo?.userId &&
       callerId == userInfo?.userId &&
-      isCallInviteAccepted &&
+      isIncomingCall &&
       location.pathname != '/call'
     ) {
       navigate('/call');
       return;
     }
-  }, [isCallInviteAccepted, callerId]);
+  }, [isIncomingCall, callerId]);
 
   return (
     <div className="flex items-center justify-between shrink-0 gap-2 bg-[#1A1628] border-b border-[#2C2640]">

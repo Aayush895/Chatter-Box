@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useDispatch } from 'react-redux';
 import { Outlet } from 'react-router';
+import { Slide, ToastContainer } from 'react-toastify';
 import { useWelcomeQuery } from '../../Hooks/Queries/useWelcomeQuery';
 import { getStoredAccessToken } from '../../Apis/axiosConfig';
 
@@ -20,7 +21,12 @@ function SocketLayout() {
     return () => dispatch({ type: 'socket/disconnect' });
   }, [isSuccess, socketToken, dispatch]);
 
-  return <Outlet />;
+  return (
+    <>
+      <Outlet />
+      <ToastContainer theme="dark" position="top-right" transition={Slide} />
+    </>
+  );
 }
 
 export default SocketLayout;
