@@ -8,6 +8,7 @@ const messagesSlice = createSlice({
     receiverId: null,
     senderName: '',
     receiverName: '',
+    receiverAvatarUrl: '',
     liveMessages: [],
     previousMessages: [],
     chatMessage: {
@@ -24,7 +25,6 @@ const messagesSlice = createSlice({
       state.isMessageComponentVisible = true;
     },
 
-    // TODO: Need to check if this function is required or not
     sendMessage: function (state, messageData) {
       //   TODO: If any issue with sending message then manually assign the data in the objects
       state.chatMessage = messageData.payload;
@@ -35,6 +35,9 @@ const messagesSlice = createSlice({
     getReceiverId: function (state, receiverId) {
       state.receiverId = receiverId.payload;
       state.liveMessages = [];
+    },
+    getReceiverAvatarUrl: function (state, avatarUrl) {
+      state.receiverAvatarUrl = avatarUrl.payload;
     },
     getReceiverName: function (state, receiverNamePayload) {
       state.receiverName = receiverNamePayload.payload;
@@ -66,6 +69,7 @@ export const {
   getReceivedMessage,
   getPreviousMessages,
   getReceiverName,
+  getReceiverAvatarUrl,
 } = messagesSlice.actions;
 
 export default messagesSlice.reducer;

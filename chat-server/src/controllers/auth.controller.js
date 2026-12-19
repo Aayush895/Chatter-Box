@@ -1,23 +1,39 @@
+import fs from 'fs';
 import { ReasonPhrases, StatusCodes } from 'http-status-codes';
+import cloudinary from '../config/cloudinaryConfig.js';
 import { AppError, AppResponse } from '../utils/Request_Response_Classes.js';
-import { signupService, loginService } from '../services/auth.service.js';
+import {
+  signupService,
+  loginService,
+  fetchUserInformationService,
+  updateUserInformationService,
+} from '../services/auth.service.js';
 
 export async function signupController(req, res) {
   const { userName, password, email } = req.body;
-  if (!userName || !password || !email) {
-    return res
-      .status(StatusCodes.BAD_REQUEST)
-      .json(
-        new AppError(
-          StatusCodes.BAD_REQUEST,
-          ReasonPhrases.BAD_REQUEST,
-          'Missing username, password or email. Please check once then try again later!',
-          'Incoming request from the client is missing username, password or email'
-        )
-      );
-  }
   try {
-    const signupServiceResponse = await signupService(userName, email, password);
+    if (!userName || !password || !email) {
+      return res
+        .status(StatusCodes.BAD_REQUEST)
+        .json(
+          new AppError(
+            StatusCodes.BAD_REQUEST,
+            ReasonPhrases.BAD_REQUEST,
+            'Missing username, password or email. Please check once then try again later!',
+            'Incoming request from the client is missing username, password or email'
+          )
+        );
+    }
+
+    let avatarUrl;
+    if (req.file) {
+      const uploadResult = await cloudinary.uploader.upload(req.file.path, {
+        resource_type: 'image',
+      });
+      avatarUrl = uploadResult.secure_url;
+    }
+
+    const signupServiceResponse = await signupService(userName, email, password, avatarUrl);
     return res
       .status(StatusCodes.CREATED)
       .json(
@@ -42,6 +58,10 @@ export async function signupController(req, res) {
           error.message
         )
       );
+  } finally {
+    if (req.file) {
+      await fs.promises.unlink(req.file.path).catch(() => {});
+    }
   }
 }
 
@@ -109,13 +129,7 @@ export async function logoutController(req, res) {
       path: '/',
     })
     .json(
-      new AppResponse(
-        StatusCodes.OK,
-        ReasonPhrases.OK,
-        'User was logged out successfully',
-        '',
-        {}
-      )
+      new AppResponse(StatusCodes.OK, ReasonPhrases.OK, 'User was logged out successfully', '', {})
     );
 }
 
@@ -146,4 +160,116 @@ export async function refreshTokensController(req, res) {
         newAccessToken
       )
     );
+}
+
+export async function fetchUserInformationController(req, res) {
+  const { userName, email } = req.body || {};
+
+  if (!userName || !email) {
+    return res
+      .status(StatusCodes.BAD_REQUEST)
+      .json(
+        new AppError(
+          StatusCodes.BAD_REQUEST,
+          ReasonPhrases.BAD_REQUEST,
+          'Username and email are required to fetch user information',
+          'Incoming request missing username or email'
+        )
+      );
+  }
+
+  try {
+    const fetchedUserInformation = await fetchUserInformationService(userName, email);
+
+    return res
+      .status(StatusCodes.OK)
+      .json(
+        new AppResponse(
+          StatusCodes.OK,
+          ReasonPhrases.OK,
+          'Fetched the user information successfully',
+          '',
+          fetchedUserInformation
+        )
+      );
+  } catch (error) {
+    const status = error.statusCode || StatusCodes.INTERNAL_SERVER_ERROR;
+    const description =
+      status === StatusCodes.NOT_FOUND
+        ? 'No user was found for the provided username and email'
+        : 'Could not fetch user information. Please try again later.';
+
+    return res
+      .status(status)
+      .json(
+        new AppError(
+          status,
+          'Something went wrong while fetching user information',
+          description,
+          error.message
+        )
+      );
+  }
+}
+
+export async function updateUserInformationController(req, res) {
+  const userId = req.userInfo?.userId;
+  const { userName, email, avatarUrl, currentPassword, newPassword } = req.body || {};
+
+  try {
+    let resolvedAvatarUrl = avatarUrl;
+
+    if (req.file) {
+      const uploadResult = await cloudinary.uploader.upload(req.file.path, {
+        resource_type: 'image',
+      });
+      resolvedAvatarUrl = uploadResult.secure_url;
+    }
+
+    const updatedUserInformation = await updateUserInformationService(userId, {
+      userName,
+      email,
+      avatarUrl: resolvedAvatarUrl,
+      currentPassword,
+      newPassword,
+    });
+
+    return res
+      .status(StatusCodes.OK)
+      .json(
+        new AppResponse(
+          StatusCodes.OK,
+          ReasonPhrases.OK,
+          'Updated the user information successfully',
+          '',
+          updatedUserInformation
+        )
+      );
+  } catch (error) {
+    const status = error.statusCode || StatusCodes.INTERNAL_SERVER_ERROR;
+    let description = 'Could not update user information. Please try again later.';
+
+    if (status === StatusCodes.BAD_REQUEST) {
+      description = error.message;
+    } else if (status === StatusCodes.NOT_FOUND) {
+      description = 'No user was found for the authenticated account';
+    } else if (status === StatusCodes.CONFLICT) {
+      description = 'That username or email is already in use';
+    }
+
+    return res
+      .status(status)
+      .json(
+        new AppError(
+          status,
+          'Something went wrong while updating user information',
+          description,
+          error.message
+        )
+      );
+  } finally {
+    if (req.file) {
+      await fs.promises.unlink(req.file.path).catch(() => {});
+    }
+  }
 }

@@ -3,7 +3,7 @@ import { useSelector, useDispatch } from 'react-redux';
 import { useNavigate, useLocation } from 'react-router';
 import { resetCallState } from '../../../Slices/callSlice';
 import { TbPhone, TbVideo } from 'react-icons/tb';
-import { getInitials, getPeerId } from '../../../../utitlity';
+import { getInitials, getPeerObject } from '../../../../utitlity';
 import UserContext from '../../../Context/UserContext';
 import OnGoingCall from './OnGoingCall';
 
@@ -16,10 +16,12 @@ function IncomingCall() {
   const location = useLocation();
 
   const callerName = useSelector((state) => state.calls.callerName);
+  const callerAvatarUrl = useSelector((state) => state.calls.callerAvatarUrl);
   const callerId = useSelector((state) => state.calls.callerId);
   const callerPeerId = useSelector((state) => state.calls.callerPeerId);
   const joineeId = useSelector((state) => state.calls.joineeId);
   const joineeName = useSelector((state) => state.calls.joineeName);
+  const joineeAvatarUrl = useSelector((state) => state.calls.joineeAvatarUrl);
   const roomId = useSelector((state) => state.calls.roomId);
   const isCallInviteRejected = useSelector((state) => state.calls.isCallInviteRejected);
   const isCallInviteAccepted = useSelector((state) => state.calls.isCallInviteAccepted);
@@ -40,7 +42,7 @@ function IncomingCall() {
   }
 
   function handleAcceptCall() {
-    const joineePeer = getPeerId();
+    const joineePeer = getPeerObject();
     if (joineePeer.open) {
       joinCall(joineePeer.id);
       return;
@@ -63,6 +65,8 @@ function IncomingCall() {
         joineeId,
         callerName,
         joineeName,
+        callerAvatarUrl,
+        joineeAvatarUrl,
         callerPeerId,
         roomId,
         joineePeerId: peerId,
@@ -117,9 +121,17 @@ function IncomingCall() {
             <div className="relative w-33 h-33 mb-6.5">
               <span className="pointer-events-none absolute -inset-5.5 rounded-full border border-[#FF6B4D]/35 animate-[wisp-ping_2.2s_ease-out_infinite] motion-reduce:animate-none" />
               <span className="pointer-events-none absolute -inset-11.5 rounded-full border border-[#FF6B4D]/20 animate-[wisp-ping_2.2s_ease-out_infinite] [animation-delay:0.7s] motion-reduce:animate-none" />
-              <div className="w-full h-full rounded-full bg-[#2C2640] flex items-center justify-center text-[40px] font-medium text-[#CBD5E1]">
-                {initials}
-              </div>
+              {callerAvatarUrl ? (
+                <img
+                  src={callerAvatarUrl}
+                  alt={displayName}
+                  className="w-full h-full rounded-full object-cover"
+                />
+              ) : (
+                <div className="w-full h-full rounded-full bg-[#2C2640] flex items-center justify-center text-[40px] font-medium text-[#CBD5E1]">
+                  {initials}
+                </div>
+              )}
             </div>
 
             <h1 className="font-['Fraunces',serif] text-[26px] md:text-[30px] font-medium">

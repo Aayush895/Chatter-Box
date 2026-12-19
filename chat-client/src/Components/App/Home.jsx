@@ -40,6 +40,7 @@ function Home() {
         userId: null,
         userName: '',
         email: '',
+        avatarUrl: '',
         accessToken: '',
       });
     }
@@ -56,6 +57,7 @@ function Home() {
       userName: data.data.userInfo?.userName,
       email: data.data.userInfo?.email,
       accessToken: data.data.accessToken,
+      avatarUrl: data.data.userInfo?.avatarUrl,
     });
   }, [data]);
 

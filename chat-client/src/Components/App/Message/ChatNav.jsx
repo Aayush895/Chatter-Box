@@ -2,7 +2,7 @@ import { useContext, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate, useLocation } from 'react-router';
 import UserContext from '../../../Context/UserContext';
-import { getInitials, getPeerId } from '../../../../utitlity';
+import { getInitials, getPeerObject } from '../../../../utitlity';
 import { IoVideocamOutline } from 'react-icons/io5';
 import { MdMoreVert } from 'react-icons/md';
 
@@ -11,6 +11,7 @@ function ChatNav() {
   const location = useLocation();
 
   const receiverName = useSelector((state) => state.messages.receiverName);
+  const receiverAvatarUrl = useSelector((state) => state.messages.receiverAvatarUrl);
   const senderId = useSelector((state) => state.messages.senderId);
   const receiverId = useSelector((state) => state.messages.receiverId);
 
@@ -22,8 +23,9 @@ function ChatNav() {
   const initials = getInitials(receiverName);
 
   function handleInitiateVideoCall() {
-    const currCallerPeer = getPeerId();
+    const currCallerPeer = getPeerObject();
 
+    // If the connection is already established with the peerjs server then initiate the call otherwise do it once the connection has been established
     if (currCallerPeer.open) {
       sendInvite(currCallerPeer.id);
     } else {
@@ -37,8 +39,10 @@ function ChatNav() {
       payload: {
         senderId,
         senderName: userInfo.userName,
+        senderAvatarUrl: userInfo.avatarUrl,
         receiverId,
         receiverName,
+        receiverAvatarUrl,
         callerPeerId: currCallerPeerId,
       },
     });
@@ -61,9 +65,17 @@ function ChatNav() {
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-3 px-3 py-2.5 rounded-xl cursor-pointer transition-colors duration-200 hover:bg-[#241E38]">
           <div className="relative shrink-0">
-            <div className="w-11 h-11 rounded-full bg-[#2C2640] flex items-center justify-center text-sm font-semibold text-slate-300">
-              {initials}
-            </div>
+            {receiverAvatarUrl ? (
+              <img
+                src={receiverAvatarUrl}
+                alt={receiverName}
+                className="w-11 h-11 rounded-full object-cover"
+              />
+            ) : (
+              <div className="w-11 h-11 rounded-full bg-[#2C2640] flex items-center justify-center text-sm font-semibold text-slate-300">
+                {initials}
+              </div>
+            )}
           </div>
           <div className="min-w-0">
             <p className="text-[13.5px] font-medium text-[#F3F1F7] truncate">

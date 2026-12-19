@@ -140,13 +140,13 @@ export async function fetchUserFriendsRepository(userId) {
         [Op.or]: [{ requesterId: userId }, { receiverId: userId }],
       },
       include: [
-        { model: User, as: 'requester', attributes: ['id', 'userName'] },
-        { model: User, as: 'receiver', attributes: ['id', 'userName'] },
+        { model: User, as: 'requester', attributes: ['id', 'userName', 'avatarUrl'] },
+        { model: User, as: 'receiver', attributes: ['id', 'userName', 'avatarUrl'] },
       ],
     });
 
     // Each row has both users; keep whichever one is not the current user
-    return friendships.map(f => (f.requesterId === Number(userId) ? f.receiver : f.requester));
+    return friendships.map(f => (f.requesterId == userId ? f.receiver : f.requester));
   } catch (error) {
     error.statusCode = StatusCodes.INTERNAL_SERVER_ERROR;
     throw error;

@@ -81,7 +81,6 @@ function ChatList({ userId }) {
         />
       </div>
 
-      {/* TODO: Try to attach a loader component here */}
       {fetchedFriendsListData && fetchedFriendsListData.data.length > 0 ? (
         <div className="flex-1 min-h-0 overflow-y-auto divide-y divide-[#2C2640]">
           {fetchedFriendsListData &&
@@ -92,6 +91,7 @@ function ChatList({ userId }) {
                 <UserCard
                   friendUserName={friend.userName}
                   friendUserId={friend.id}
+                  avatarUrl={friend.avatarUrl}
                   userId={userId}
                 />
               </div>

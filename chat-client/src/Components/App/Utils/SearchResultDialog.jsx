@@ -45,9 +45,17 @@ function SearchResultDialog({ users, isLoading, setSearchResultDialog }) {
               >
                 <div className="flex items-center justify-between gap-3">
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className="shrink-0 h-9 w-9 rounded-full bg-indigo-500/30 flex items-center justify-center text-white text-sm font-medium uppercase">
-                      {user.userName?.charAt(0)}
-                    </div>
+                    {user.avatarUrl ? (
+                      <img
+                        src={user.avatarUrl}
+                        alt={user.userName}
+                        className="shrink-0 h-9 w-9 rounded-full object-cover"
+                      />
+                    ) : (
+                      <div className="shrink-0 h-9 w-9 rounded-full bg-indigo-500/30 flex items-center justify-center text-white text-sm font-medium uppercase">
+                        {user.userName?.charAt(0)}
+                      </div>
+                    )}
                     <div className="min-w-0">
                       <p className="text-white text-sm font-medium truncate">
                         {user.userName}

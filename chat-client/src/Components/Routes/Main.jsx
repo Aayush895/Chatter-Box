@@ -81,6 +81,7 @@ function Main() {
     userId: null,
     userName: '',
     email: '',
+    avatarUrl: '',
     accessToken: '',
   });
 

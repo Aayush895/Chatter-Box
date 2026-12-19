@@ -4,7 +4,7 @@ import { StatusCodes } from 'http-status-codes';
 
 export async function fetchUsersRepository(searchQuery) {
   const searchResults = await User.findAll({
-    attributes: ['userName', 'email'],
+    attributes: ['userName', 'email', 'avatarUrl'],
     where: {
       userName: {
         [Op.like]: `${searchQuery}%`,

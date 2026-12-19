@@ -4,6 +4,7 @@ import {
   getSenderId,
   getReceiverName,
   showMessageComponent,
+  getReceiverAvatarUrl,
 } from '../../../Slices/messagesSlice';
 
 import { getInitials } from '../../../../utitlity';
@@ -20,6 +21,7 @@ function UserCard({ avatarUrl = '', friendUserName, friendUserId, userId }) {
     dispatch(getReceiverId(friendUserId));
     dispatch(getSenderId(userId));
     dispatch(getReceiverName(friendUserName));
+    dispatch(getReceiverAvatarUrl(avatarUrl));
   }
 
   return (

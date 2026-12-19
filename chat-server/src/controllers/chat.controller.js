@@ -2,14 +2,15 @@ import fs from 'fs';
 import { ReasonPhrases, StatusCodes } from 'http-status-codes';
 import cloudinary from '../config/cloudinaryConfig.js';
 import { fetchUsersService } from '../services/app.service.js';
+import { fetchUserByIdService } from '../services/auth.service.js';
 import { fetchChatService } from '../services/chat.service.js';
 import { AppError, AppResponse } from '../utils/Request_Response_Classes.js';
 
 export async function welcomeController(req, res) {
   const accessToken = req.accessToken;
-  const userInfo = req.userInfo;
+  const tokenUserInfo = req.userInfo;
 
-  if (!accessToken || !userInfo) {
+  if (!accessToken || !tokenUserInfo) {
     return res
       .status(StatusCodes.UNAUTHORIZED)
       .json(
@@ -23,6 +24,7 @@ export async function welcomeController(req, res) {
   }
 
   try {
+    const userInfo = await fetchUserByIdService(tokenUserInfo.userId);
     return res
       .status(StatusCodes.OK)
       .json(

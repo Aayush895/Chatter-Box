@@ -8,14 +8,23 @@ import { getErrorMessage } from '../../../utitlity';
 import { toast, Slide } from 'react-toastify';
 
 function Signup({ setIsLogin }) {
+  const [avatarFile, setAvatarFile] = useState(null);
   const [userInformation, setuserInformation] = useState({
     userName: '',
     email: '',
     password: '',
     confirmPassword: '',
+    avatar: '',
   });
 
-  const registerUserFn = useRegisterUserMutation(userInformation);
+  const registerUserFn = useRegisterUserMutation(userInformation, avatarFile);
+
+  function handleAvatarChange(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    setAvatarFile(file);
+  }
 
   function handleUserInformation(e) {
     const { id, value } = e.target;
@@ -72,6 +81,21 @@ function Signup({ setIsLogin }) {
         subHeaderText="Takes about 30 seconds. No credit card."
       />
       <div className="w-full sm:max-w-105">
+        <div className="my-9">
+          <label
+            htmlFor="input-avatar"
+            className="block text-xs font-medium text-[#9992AC] mb-1.5"
+          >
+            Avatar
+          </label>
+          <input
+            id="input-avatar"
+            type="file"
+            accept="image/*"
+            onChange={handleAvatarChange}
+            className="file-input file-input-lg w-full bg-[#1D1830] border-[#2C2640] rounded-[10px]"
+          />
+        </div>
         <Input
           id="input-username"
           label="Username"

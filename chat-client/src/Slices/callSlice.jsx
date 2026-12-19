@@ -4,10 +4,12 @@ const initialState = {
   callerId: null,
   callerPeerId: null,
   callerName: null,
+  callerAvatarUrl: null,
   joineeId: null,
   joineePeerId: null,
   joineeName: null,
-  roomId: null, // room of the call currently ringing / in progress
+  joineeAvatarUrl: null,
+  roomId: null,
   isIncomingCall: false,
   isCallInviteAccepted: false,
   isCallInviteRejected: false,
@@ -21,9 +23,8 @@ function resetToInitialState(state) {
   Object.assign(state, initialState);
 }
 
-// Also accepts the misspelled `joineerPeerId` key, as the original code did.
 function getJoineePeerId(info) {
-  return info?.joineePeerId ?? info?.joineerPeerId;
+  return info?.joineePeerId;
 }
 
 // The payload can arrive nested ({ callerInformation: {...} }) or flat ({ callerId, ... }).
@@ -33,6 +34,7 @@ function getCallerInformation(payload) {
     payload?.callerInformation || {
       callerId: payload?.callerId,
       callerName: payload?.callerName,
+      callerAvatarUrl: payload?.callerAvatarUrl,
       callerPeerId: payload?.callerPeerId,
     }
   );
@@ -43,6 +45,7 @@ function getJoineeInformation(payload) {
     payload?.joineeInformation || {
       joineeId: payload?.joineeId,
       joineeName: payload?.joineeName,
+      joineeAvatarUrl: payload?.joineeAvatarUrl,
       joineePeerId: getJoineePeerId(payload),
     }
   );
@@ -104,8 +107,10 @@ const callSlice = createSlice({
       state.callerId = payload.callerId;
       state.callerPeerId = payload.callerPeerId ?? null;
       state.callerName = payload.callerName;
+      state.callerAvatarUrl = payload.callerAvatarUrl ?? null;
       state.joineeId = payload.joineeId;
       state.joineeName = payload.joineeName;
+      state.joineeAvatarUrl = payload.joineeAvatarUrl ?? null;
       state.roomId = payload.roomId;
     },
 
@@ -119,9 +124,11 @@ const callSlice = createSlice({
       state.callerId = callerInformation.callerId;
       state.callerPeerId = callerInformation.callerPeerId ?? null;
       state.callerName = callerInformation.callerName;
+      state.callerAvatarUrl = callerInformation.callerAvatarUrl ?? state.callerAvatarUrl;
       state.joineeId = joineeInformation.joineeId;
       state.joineePeerId = getJoineePeerId(joineeInformation) ?? null;
       state.joineeName = joineeInformation.joineeName;
+      state.joineeAvatarUrl = joineeInformation.joineeAvatarUrl ?? state.joineeAvatarUrl;
       state.roomId = payload?.roomId ?? null;
       state.currentRoomInformation = buildRoomParticipants(
         payload?.roomInformation,

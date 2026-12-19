@@ -23,3 +23,17 @@ export async function refreshAccessToken() {
 
   return serverResponse.data;
 }
+
+export async function fetchUserInformation(userInfo) {
+  const serverResponse = await axiosInstance.post('/user', userInfo);
+
+  return serverResponse.data;
+}
+
+export async function updateUserInformation(userInformation, accessToken) {
+  const serverResponse = await axiosInstance.patch('/user', userInformation, {
+    headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : {},
+  });
+
+  return serverResponse.data;
+}

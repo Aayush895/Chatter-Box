@@ -1,21 +1,9 @@
-import { useRef, useEffect, useContext } from 'react';
+import { useEffect, useContext } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
+import useVideoStream from '../../../Hooks/useVideoStream';
 import UserContext from '../../../Context/UserContext';
-import { getErrorMessage, getPeerId as getPeer } from '../../../../utitlity';
+import { getPeerObject, logErrorForOngoingCall } from '../../../../utitlity';
 import { setUserStream } from '../../../Slices/callSlice';
-
-// Returns a ref for a <video> element and keeps its picture in sync with `stream`.
-function useVideoStream(stream) {
-  const videoRef = useRef(null);
-
-  useEffect(() => {
-    if (videoRef.current) {
-      videoRef.current.srcObject = stream;
-    }
-  }, [stream]);
-
-  return videoRef;
-}
 
 function OnGoingCall({ onLeave }) {
   const dispatch = useDispatch();
@@ -30,12 +18,12 @@ function OnGoingCall({ onLeave }) {
   );
 
   const localUserId = userInfo?.userId;
-  const isCaller = localUserId != null && String(localUserId) === String(callerId);
+  const isCaller = localUserId != null && localUserId == callerId;
   const remoteUserId = isCaller ? joineeId : callerId;
   const remotePeerId = isCaller ? joineePeerId : callerPeerId;
 
-  const localStream = currentRoomInformation?.[String(localUserId)]?.stream ?? null;
-  const remoteStream = currentRoomInformation?.[String(remoteUserId)]?.stream ?? null;
+  const localStream = currentRoomInformation?.[localUserId]?.stream || null;
+  const remoteStream = currentRoomInformation?.[remoteUserId]?.stream || null;
 
   const localVideoRef = useVideoStream(localStream);
   const remoteVideoRef = useVideoStream(remoteStream);
@@ -52,12 +40,6 @@ function OnGoingCall({ onLeave }) {
     let onPeerOpen = null;
     let onIncomingCall = null;
 
-    function logError(error) {
-      if (cancelled) return;
-      const { status, description } = getErrorMessage(error);
-      console.error(status, description);
-    }
-
     function handleRemoteStream(stream) {
       if (cancelled) return;
       dispatch(setUserStream({ userId: remoteUserId, stream }));
@@ -67,7 +49,7 @@ function OnGoingCall({ onLeave }) {
     function attachCall(call) {
       activeCall = call;
       call.on('stream', handleRemoteStream);
-      call.on('error', logError);
+      call.on('error', (error) => logErrorForOngoingCall(error, cancelled));
       call.on('close', () => {
         if (!cancelled) {
           dispatch(setUserStream({ userId: remoteUserId, stream: null }));
@@ -133,8 +115,8 @@ function OnGoingCall({ onLeave }) {
 
     async function startCall() {
       try {
-        peer = getPeer();
-        peer.on('error', logError);
+        peer = getPeerObject();
+        peer.on('error', (error) => logErrorForOngoingCall(error, cancelled));
 
         if (isCaller) {
           await startAsCaller();
@@ -142,7 +124,7 @@ function OnGoingCall({ onLeave }) {
           await startAsCallee();
         }
       } catch (error) {
-        logError(error);
+        logErrorForOngoingCall(error, cancelled);
       }
     }
 
@@ -152,7 +134,7 @@ function OnGoingCall({ onLeave }) {
       cancelled = true;
 
       if (peer) {
-        peer.off('error', logError);
+        peer.off('error', (error) => logErrorForOngoingCall(error, cancelled));
         if (onPeerOpen) peer.off('open', onPeerOpen);
         if (onIncomingCall) peer.off('call', onIncomingCall);
       }

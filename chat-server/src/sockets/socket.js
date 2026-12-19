@@ -85,7 +85,7 @@ function initializeSocketServer(httpServer) {
 
     // Caller starts a call: create the room, join it, and ring the receiver.
     const handleVideoCallInvite = async (data, acknowledge) => {
-      const { senderId, senderName, receiverId, receiverName, callerPeerId } = data;
+      const { senderId, senderName, senderAvatarUrl, receiverId, receiverName, receiverAvatarUrl, callerPeerId } = data;
 
       // The room is created once, here. Everyone else learns its name from this payload.
       const roomId = `${uuidv4()}-${senderId}-${receiverId}`;
@@ -101,6 +101,8 @@ function initializeSocketServer(httpServer) {
         joineeId: receiverId,
         callerName: senderName,
         joineeName: receiverName,
+        callerAvatarUrl: senderAvatarUrl,
+        joineeAvatarUrl: receiverAvatarUrl,
         callerPeerId,
         roomId,
       };
@@ -145,7 +147,7 @@ function initializeSocketServer(httpServer) {
 
     // Receiver accepts: join the room, then send both users the call details.
     const handleJoinCallInvite = async (data, acknowledge) => {
-      const { callerId, joineeId, callerName, joineeName, roomId, joineePeerId } = data;
+      const { callerId, joineeId, callerName, joineeName, callerAvatarUrl, joineeAvatarUrl, roomId, joineePeerId } = data;
 
       if (!roomId) {
         acknowledge({ success: false, message: 'roomId is required to join a call' });
@@ -173,8 +175,8 @@ function initializeSocketServer(httpServer) {
       );
 
       const clientPayload = {
-        callerInformation: { callerId, callerPeerId, callerName },
-        joineeInformation: { joineeId, joineePeerId, joineeName },
+        callerInformation: { callerId, callerPeerId, callerName, callerAvatarUrl },
+        joineeInformation: { joineeId, joineePeerId, joineeName, joineeAvatarUrl },
         roomId,
         roomInformation: {
           [callerId]: { userId: callerId, name: callerName, peerId: callerPeerId },

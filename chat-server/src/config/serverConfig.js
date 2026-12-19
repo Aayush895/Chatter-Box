@@ -5,7 +5,7 @@ export const PORT = process.env.PORT || 3000;
 export const CLIENT_ENDPOINT = process.env.CLIENT_ENDPOINT;
 export const CORSCONFIG = {
   origin: CLIENT_ENDPOINT,
-  methods: ['GET', 'PUT', 'POST', 'DELETE'],
+  methods: ['GET', 'PUT', 'PATCH', 'POST', 'DELETE'],
   optionsSuccessStatus: 200,
   credentials: true,
   exposedHeaders: ['x-access-token'],

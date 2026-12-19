@@ -69,7 +69,7 @@ export function getErrorMessage(error) {
 }
 
 let peer = null;
-export function getPeerId() {
+export function getPeerObject() {
   if (!peer || peer.destroyed) {
     peer = new Peer({
       host: import.meta.env.VITE_PEER_HOST,
@@ -80,4 +80,10 @@ export function getPeerId() {
   }
 
   return peer;
+}
+
+export function logErrorForOngoingCall(error, cancelled) {
+  if (cancelled) return;
+  const { status, description } = getErrorMessage(error);
+  console.error(status, description);
 }

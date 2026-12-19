@@ -3,7 +3,7 @@ import { useMutation } from '@tanstack/react-query';
 import UserContext from '../../Context/UserContext';
 import { registerUser } from '../../Apis/authApi';
 
-export function useRegisterUserMutation(userInformation) {
+export function useRegisterUserMutation(userInformation, avatarFile) {
   const { userInfo, setUserInfo } = useContext(UserContext);
   const mutation = useMutation({
     mutationFn: async function () {
@@ -11,7 +11,17 @@ export function useRegisterUserMutation(userInformation) {
         throw new Error('Passwords do not match');
       }
 
-      const userResponse = await registerUser(userInformation);
+      const formData = new FormData();
+      formData.append('userName', userInformation.userName);
+      formData.append('email', userInformation.email);
+      formData.append('password', userInformation.password);
+      formData.append('confirmPassword', userInformation.confirmPassword);
+
+      if (avatarFile) {
+        formData.append('image', avatarFile);
+      }
+
+      const userResponse = await registerUser(formData);
       return userResponse;
     },
     onSuccess: (data) => {
@@ -19,6 +29,7 @@ export function useRegisterUserMutation(userInformation) {
         ...userInfo,
         userName: data.data.userName,
         email: data.data.email,
+        avatarUrl: data.data.avatarUrl,
       });
     },
   });

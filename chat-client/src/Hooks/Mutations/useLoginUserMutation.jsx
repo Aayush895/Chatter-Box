@@ -20,6 +20,7 @@ export function useLoginUserMutation(userInformation) {
         userName: data.data.userName,
         email: data.data.email,
         accessToken: data.data.accessToken,
+        avatarUrl: data.data.avatarUrl,
       });
 
       // Once we login redirect the user to the protected route component
