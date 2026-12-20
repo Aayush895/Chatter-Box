@@ -2,7 +2,6 @@ import { User } from './Auth/AuthSchemas.js';
 import { Friendship } from './FriendshipSchema.js';
 import { Message } from './MessageSchema.js';
 
-// TODO: Need to understand this relation in mysql as well as Sequelize
 
 // Self-referential many-to-many: a User can have many friends (other Users)
 // through the Friendship join table.

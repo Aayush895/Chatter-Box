@@ -1,6 +1,5 @@
 import { getHowMuchTimePassed } from '../../../../utitlity';
 
-// TODO: Need to figure out a way where time is getting updated live after every minute
 function PrevChatMessages({ userChats, sender }) {
   const sortedChats =
     userChats &&

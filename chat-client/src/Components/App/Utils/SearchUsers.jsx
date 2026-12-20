@@ -21,7 +21,6 @@ function SearchUsers() {
     setUserSearchQuery(value);
     setSearchResultDialog(true);
   }
-  // TODO: Need to handle the part where user sends the request more than once
   return (
     <>
       <div className="mb-5 w-full flex justify-center items-center">

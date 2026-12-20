@@ -28,15 +28,16 @@ const messagesSlice = createSlice({
     },
 
     sendMessage: function (state, messageData) {
-      //   TODO: If any issue with sending message then manually assign the data in the objects
       state.chatMessage = messageData.payload;
     },
     getSenderId: function (state, senderId) {
       state.senderId = senderId.payload;
     },
     getReceiverId: function (state, receiverId) {
-      state.receiverId = receiverId.payload;
-      state.liveMessages = [];
+      if (state.receiverId != receiverId.payload) {
+        state.receiverId = receiverId.payload;
+        state.liveMessages = [];
+      }
     },
     getReceiverAvatarUrl: function (state, avatarUrl) {
       state.receiverAvatarUrl = avatarUrl.payload;

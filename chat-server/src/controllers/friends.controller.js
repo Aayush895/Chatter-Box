@@ -133,7 +133,6 @@ export async function fetchUserFriendsController(req, res) {
 }
 
 export async function updateFriendshipStatusController({ senderId, receiverId, friendshipStatus }) {
-  // TODO: Need to confirm if extra verification layer is needed or not for socket controllers
   return await updateFriendRequestStatusService({
     senderId,
     receiverId,
