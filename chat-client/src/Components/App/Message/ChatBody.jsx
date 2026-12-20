@@ -12,7 +12,7 @@ function ChatBody({ userChats, senderId, receiverId, areChatsLoading }) {
 
   return (
     <div className="h-full overflow-y-auto py-4 px-3 sm:px-4 bg-[#14111F]">
-      {userChats?.data.length == 0 && liveMessages?.length == 0 ? (
+      {!userChats?.data?.length && !liveMessages?.length ? (
         <EmptyChat />
       ) : (
         <>

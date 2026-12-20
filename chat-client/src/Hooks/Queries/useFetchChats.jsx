@@ -9,7 +9,7 @@ export function useFetchChats(accessToken, senderId, receiverId) {
   } = useQuery({
     queryKey: ['chats', accessToken, senderId, receiverId],
     queryFn: () => fetchChats(accessToken, senderId, receiverId),
-    enabled: false,
+    enabled: Boolean(accessToken && senderId && receiverId),
     refetchOnWindowFocus: false,
   });
 
