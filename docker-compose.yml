@@ -1,0 +1,55 @@
+services:
+  db:
+    image: mysql:8.4
+    restart: unless-stopped
+    command:
+      - --innodb-buffer-pool-size=128M
+      - --max-connections=50
+      - --performance-schema=OFF
+    environment:
+      MYSQL_DATABASE: "${MYSQL_DATABASE:-chatterbox}"
+      MYSQL_USER: "${MYSQL_USER:-chat_user}"
+      MYSQL_PASSWORD: "${MYSQL_PASSWORD:?Set MYSQL_PASSWORD in .env}"
+      MYSQL_ROOT_PASSWORD: "${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in .env}"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  server:
+    build: ./chat-server
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      PORT: "3002"
+      PEER_SERVER_PORT: "3004"
+      PEER_SERVER_PATH: "${PEER_PATH:-/mypeerserver}"
+      CLIENT_ENDPOINT: "${CLIENT_ORIGIN:?Set CLIENT_ORIGIN in .env}"
+      DB_URI: "mysql://${MYSQL_USER:-chat_user}:${MYSQL_PASSWORD}@db:3306/${MYSQL_DATABASE:-chatterbox}"
+      DB_SSL: "false"
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:3002:3002"
+      - "127.0.0.1:3004:3004"
+
+  client:
+    build:
+      context: ./chat-client
+      args:
+        VITE_BACKEND_ENDPOINT: "${CLIENT_ORIGIN:?Set CLIENT_ORIGIN in .env}/api/v0"
+        VITE_SOCKET_ENDPOINT: "${CLIENT_ORIGIN:?Set CLIENT_ORIGIN in .env}"
+        VITE_PEER_HOST: "${PEER_HOST:?Set PEER_HOST in .env}"
+        VITE_PEER_PORT: "${PEER_PORT:-443}"
+        VITE_LOCAL_PEER_SERVER_PATH: "${PEER_PATH:-/mypeerserver}"
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8080:80"
+
+volumes:
+  mysql_data:

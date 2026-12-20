@@ -75,7 +75,7 @@ export function getPeerObject() {
       host: import.meta.env.VITE_PEER_HOST,
       port: import.meta.env.VITE_PEER_PORT,
       path: import.meta.env.VITE_LOCAL_PEER_SERVER_PATH,
-      secure: false,
+      secure: window.location.protocol == 'https:',
     });
   }
 

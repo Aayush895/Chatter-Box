@@ -13,7 +13,10 @@ const userRoom = userId => `user:${userId}`;
 
 function initializeSocketServer(httpServer) {
   const io = new Server(httpServer, {
-    cors: CLIENT_ENDPOINT,
+    cors: {
+      origin: CLIENT_ENDPOINT,
+      credentials: true,
+    },
   });
 
   // PeerJS ids exchanged for each call room: roomId -> { callerPeerId, joineePeerId }

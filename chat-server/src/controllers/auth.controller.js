@@ -87,6 +87,7 @@ export async function loginController(req, res) {
     const options = {
       httpOnly: true,
       sameSite: 'lax',
+      secure: process.env.COOKIE_SECURE == 'true',
       path: '/',
       maxAge: 30 * 24 * 60 * 60 * 1000,
     };
@@ -126,6 +127,7 @@ export async function logoutController(req, res) {
     .clearCookie('refreshToken', {
       httpOnly: true,
       sameSite: 'lax',
+      secure: process.env.COOKIE_SECURE == 'true',
       path: '/',
     })
     .json(
