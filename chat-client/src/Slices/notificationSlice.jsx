@@ -6,6 +6,7 @@ const initialState = {
   lastAcceptedRequestData: null,
   lastDeclinedRequestData: null,
   isAcceptedRequestToastShown: false,
+  isDeclinedRequestToastShown: false,
 };
 
 const pendingRequestsnotificationSlice = createSlice({
@@ -26,10 +27,14 @@ const pendingRequestsnotificationSlice = createSlice({
       state.isAcceptedRequestToastShown = false;
     },
     storeLastDeclinedRequestData: function (state, declinedRequestData) {
-      state.lastDeclinedRequestData = declinedRequestData;
+      state.lastDeclinedRequestData = declinedRequestData.payload;
+      state.isDeclinedRequestToastShown = false;
     },
     markAcceptedRequestToastShown: function (state) {
       state.isAcceptedRequestToastShown = true;
+    },
+    markDeclinedRequestToastShown: function (state) {
+      state.isDeclinedRequestToastShown = true;
     },
     clearIncomingRequestData: function (state) {
       state.incomingRequest = [];
@@ -47,6 +52,7 @@ export const {
   storeLastAcceptedRequestedData,
   storeLastDeclinedRequestData,
   markAcceptedRequestToastShown,
+  markDeclinedRequestToastShown,
   clearIncomingRequestData,
   resetNotifications,
 } = pendingRequestsnotificationSlice.actions;

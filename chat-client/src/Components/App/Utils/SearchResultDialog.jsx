@@ -38,6 +38,7 @@ function SearchResultDialog({ users, isLoading, setSearchResultDialog }) {
       ) : users && users.length > 0 ? (
         <ul className="divide-y divide-white/10 max-h-80 overflow-y-auto">
           {users.map((user, idx) => {
+            const isRequestDeclined = user.friendshipStatus == 'blocked';
             return (
               <li
                 className="list-none px-4 py-3 hover:bg-white/5 transition-colors"
@@ -67,10 +68,14 @@ function SearchResultDialog({ users, isLoading, setSearchResultDialog }) {
                   <button
                     type="button"
                     onClick={() => handleFriendRequest(user.userName)}
-                    disabled={friendRequestMutationFn.isPending ? true : false}
-                    className="shrink-0 text-xs font-medium px-3 py-1.5 rounded-full bg-indigo-600 text-white hover:bg-indigo-500 active:bg-indigo-700 transition-colors whitespace-nowrap"
+                    disabled={isRequestDeclined || friendRequestMutationFn.isPending}
+                    className={`shrink-0 text-xs font-medium px-3 py-1.5 rounded-full transition-colors whitespace-nowrap ${
+                      isRequestDeclined
+                        ? 'bg-[#2C2640] text-[#9992AC] cursor-not-allowed'
+                        : 'bg-indigo-600 text-white hover:bg-indigo-500 active:bg-indigo-700'
+                    }`}
                   >
-                    Add Friend
+                    {isRequestDeclined ? 'Request declined' : 'Add Friend'}
                   </button>
                 </div>
               </li>

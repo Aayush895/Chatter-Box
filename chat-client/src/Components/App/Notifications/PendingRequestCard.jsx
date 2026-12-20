@@ -12,13 +12,13 @@ function PendingRequestCard({ userName, requestData }) {
 
   const { refetchFriendsList } = useFetchFriendsList(userInfo.accessToken);
 
-  function handleAcceptRequest(e) {
+  function handleAcceptRequest() {
     dispatch({
       type: 'notifications/acceptFriendRequest',
       payload: {
         senderId: requestData?.requester?.id,
         receiverId: requestData?.receiver?.id,
-        friendshipStatus: e.target.innerText == 'Accept' ? 'accepted' : 'blocked',
+        friendshipStatus: 'accepted',
       },
     });
 
@@ -26,7 +26,18 @@ function PendingRequestCard({ userName, requestData }) {
     refetchFriendsList();
   }
 
-  function handleDeclineRequest() {}
+  function handleDeclineRequest() {
+    dispatch({
+      type: 'notifications/declineFriendRequest',
+      payload: {
+        senderId: requestData?.requester?.id,
+        receiverId: requestData?.receiver?.id,
+        friendshipStatus: 'blocked',
+      },
+    });
+
+    dispatch(hideNotification());
+  }
   return (
     <div className="px-5 flex border-b border-slate-600 items-center">
       <div className="h-10 w-10 rounded-full flex items-center justify-center bg-orange-900">

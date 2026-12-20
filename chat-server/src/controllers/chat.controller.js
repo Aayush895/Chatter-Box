@@ -68,7 +68,7 @@ export async function fetchUsersController(req, res) {
   }
 
   try {
-    const searchResults = await fetchUsersService(searchQuery);
+    const searchResults = await fetchUsersService(searchQuery, req.userInfo.userId);
 
     return res
       .status(StatusCodes.OK)

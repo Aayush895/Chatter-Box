@@ -6,6 +6,7 @@ import { IoDocumentSharp } from 'react-icons/io5';
 import { getSentMessage } from '../../../Slices/messagesSlice';
 import { useFileUploadMutation } from '../../../Hooks/Mutations/useFileUploadMutation';
 import UserContext from '../../../Context/UserContext';
+import Loader from '../../Utils/Loader';
 
 function ChatInput() {
   const [textMessage, setTextMessage] = useState('');
@@ -88,6 +89,12 @@ function ChatInput() {
     );
 
     e.target.value = '';
+  }
+
+  if (fileUploadMutation.isPending) {
+    return (
+      <Loader isPending={fileUploadMutation.isPending} text={'Loading file Url...'} />
+    );
   }
 
   return (

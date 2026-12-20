@@ -8,10 +8,21 @@ import {
 } from '../../../Slices/messagesSlice';
 
 import { getInitials } from '../../../../utitlity';
+import { useFetchChats } from '../../../Hooks/Queries/useFetchChats';
+import { useContext } from 'react';
+import UserContext from '../../../Context/UserContext';
 
 function UserCard({ avatarUrl = '', friendUserName, friendUserId, userId }) {
   const dispatch = useDispatch();
   const initials = getInitials(friendUserName);
+
+  const { userInfo } = useContext(UserContext);
+
+  const { refetchReceiverChats } = useFetchChats(
+    userInfo?.accessToken,
+    userId,
+    friendUserId
+  );
 
   const selectedReceiverId = useSelector((state) => state.messages.receiverId);
   const isSelected = selectedReceiverId === friendUserId;
@@ -22,6 +33,7 @@ function UserCard({ avatarUrl = '', friendUserName, friendUserId, userId }) {
     dispatch(getSenderId(userId));
     dispatch(getReceiverName(friendUserName));
     dispatch(getReceiverAvatarUrl(avatarUrl));
+    refetchReceiverChats();
   }
 
   return (

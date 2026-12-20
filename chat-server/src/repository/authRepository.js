@@ -34,7 +34,7 @@ export async function loginUser(email, password) {
     throw err;
   }
 
-  if (comparePassword(password, findUser.password) == false) {
+  if ((await comparePassword(password, findUser.password)) == false) {
     const err = new Error('Invalid email or password');
     err.statusCode = StatusCodes.UNAUTHORIZED;
     throw err;

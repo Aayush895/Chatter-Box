@@ -6,13 +6,14 @@ import {
   storeChatInformationController,
 } from '../controllers/friends.controller.js';
 import { acknowledgementCallback } from '../utils/socketUtils.js';
+import { CLIENT_ENDPOINT } from '../config/serverConfig.js';
 
 // Every user has a personal room so we can notify them on any of their open tabs.
 const userRoom = userId => `user:${userId}`;
 
 function initializeSocketServer(httpServer) {
   const io = new Server(httpServer, {
-    cors: 'http://localhost:5173',
+    cors: CLIENT_ENDPOINT,
   });
 
   // PeerJS ids exchanged for each call room: roomId -> { callerPeerId, joineePeerId }
@@ -35,7 +36,8 @@ function initializeSocketServer(httpServer) {
         if (!senderId || !receiverId || !friendshipStatus) {
           acknowledge({
             success: false,
-            message: 'senderId, receiverId and friendshipStatus are required to update a friend request',
+            message:
+              'senderId, receiverId and friendshipStatus are required to update a friend request',
           });
           return;
         }
@@ -53,6 +55,10 @@ function initializeSocketServer(httpServer) {
       }
     }
 
+    async function handleFriendRequestDecline(data, acknowledge) {
+      return handleFriendRequestAccept({ ...data, friendshipStatus: 'blocked' }, acknowledge);
+    }
+
     async function handleSendMessage(data, acknowledge) {
       try {
         const { senderId, receiverId, messageContent, messageType, attachmentURL, attachmentName } =
@@ -61,7 +67,8 @@ function initializeSocketServer(httpServer) {
         if (!senderId || !receiverId || !messageContent || !messageType) {
           acknowledge({
             success: false,
-            message: 'senderId, receiverId, messageContent and messageType are required to send a message',
+            message:
+              'senderId, receiverId, messageContent and messageType are required to send a message',
           });
           return;
         }
@@ -345,6 +352,7 @@ function initializeSocketServer(httpServer) {
     // ───────────────────────── Event registration ─────────────────────────
 
     socket.on('friend-request:accept', handleFriendRequestAccept);
+    socket.on('friend-request:decline', handleFriendRequestDecline);
     socket.on('send-message', handleSendMessage);
 
     socket.on('video-call-invite', handleVideoCallInvite);

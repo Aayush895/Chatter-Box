@@ -6,6 +6,7 @@ import Button from '../Utils/Button';
 import { UserEmailSvg, UserPasswordSvg } from '../../Mocks/svgMocks';
 import { useLoginUserMutation } from '../../Hooks/Mutations/useLoginUserMutation';
 import { getErrorMessage } from '../../../utitlity';
+import Loader from '../Utils/Loader';
 
 function Login({ setIsLogin }) {
   const [userLoginInfo, setUserLoginInfo] = useState({
@@ -39,6 +40,11 @@ function Login({ setIsLogin }) {
       },
     });
   }
+
+  if (loginMutation.isPending) {
+    return <Loader isPending={loginMutation.isPending} text="Logging in..." />;
+  }
+
   return (
     <form
       onSubmit={handleLogin}
@@ -56,7 +62,7 @@ function Login({ setIsLogin }) {
           Svg={UserEmailSvg}
           type="email"
           handleLoginInformation={handleLoginInformation}
-          Hint={() => <p className="validator-hint">Enter valid email address</p>}
+          Hint={() => <p>Enter valid email address</p>}
         />
         <Input
           id="input-password"
@@ -69,7 +75,7 @@ function Login({ setIsLogin }) {
           title="Must be more than 8 characters, including number, lowercase letter, uppercase letter"
           minLength="8"
           Hint={() => (
-            <p className="validator-hint">
+            <p>
               Must be more than 8 characters, including at least one number, one lowercase
               letter, one uppercase letter
             </p>

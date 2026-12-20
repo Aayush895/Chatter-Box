@@ -2,6 +2,7 @@ import { StatusCodes } from 'http-status-codes';
 import { fetchUserDetails } from '../repository/appRepository.js';
 import {
   fetchUserFriendsRepository,
+  fetchBlockedFriendshipsRepository,
   sendFriendRequestRepository,
   showAllPendingRequestsRepository,
   storeChatInformationRepository,
@@ -15,6 +16,16 @@ export async function sendFriendRequestService(senderUserName, receiverUserName)
   if (fetchSenderDetails.id == fetchReceiverDetails.id) {
     const error = new Error(`Invalid Request! Please try again`);
     error.statusCode = StatusCodes.BAD_REQUEST;
+    throw error;
+  }
+
+  const blockedFriendships = await fetchBlockedFriendshipsRepository(fetchSenderDetails.id, [
+    fetchReceiverDetails.id,
+  ]);
+  if (blockedFriendships.length > 0) {
+    const error = new Error('This user previously declined your request');
+    error.statusCode = StatusCodes.CONFLICT;
+    error.description = 'This user previously declined your request';
     throw error;
   }
 

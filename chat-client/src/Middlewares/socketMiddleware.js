@@ -29,6 +29,11 @@ export function socketMiddleware(url) {
                 type: 'notifications/storeLastAcceptedRequestedData',
                 payload: data,
               });
+            } else if (data?.status == 'blocked') {
+              storeApi.dispatch({
+                type: 'notifications/storeLastDeclinedRequestData',
+                payload: data,
+              });
             }
           });
 
@@ -108,6 +113,20 @@ export function socketMiddleware(url) {
 
             console.log(
               'Logging message from the server for accepting friend request: ',
+              response
+            );
+          });
+          break;
+        }
+
+        case 'notifications/declineFriendRequest': {
+          socket?.emit('friend-request:decline', action.payload, (response) => {
+            if (!response?.success) {
+              toast.error('Could not decline the friend request. Please try again.');
+            }
+
+            console.log(
+              'Logging message from the server for declining friend request: ',
               response
             );
           });

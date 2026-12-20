@@ -45,7 +45,7 @@ function SearchUsers() {
           <input
             type="search"
             required
-            placeholder="Search by username or email"
+            placeholder="Search by username"
             onChange={handleSearchQuery}
           />
         </label>

@@ -4,6 +4,7 @@ import { UserEmailSvg, UserNameSvg, UserPasswordSvg } from '../../Mocks/svgMocks
 import Button from '../Utils/Button';
 import Header from '../Utils/Header';
 import Input from '../Utils/Input';
+import Loader from '../Utils/Loader';
 import { getErrorMessage } from '../../../utitlity';
 import { toast, Slide } from 'react-toastify';
 
@@ -55,6 +56,13 @@ function Signup({ setIsLogin }) {
     e.preventDefault();
     registerUserFn.mutate(null, {
       onSuccess: () => {
+        setuserInformation({
+          userName: '',
+          email: '',
+          password: '',
+          confirmPassword: '',
+          avatar: '',
+        });
         toast.success('User has been registered successfully', {
           position: 'top-right',
           autoClose: 2000,
@@ -69,6 +77,10 @@ function Signup({ setIsLogin }) {
         toast.error(`${status}: ${description}`);
       },
     });
+  }
+
+  if (registerUserFn.isPending) {
+    return <Loader isPending={registerUserFn.isPending} text={'Signing in...'} />;
   }
 
   return (

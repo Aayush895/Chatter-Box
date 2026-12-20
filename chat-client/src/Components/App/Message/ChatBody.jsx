@@ -1,9 +1,14 @@
 import { useSelector } from 'react-redux';
 import PrevChatMessages from './PrevChatMessages';
 import EmptyChat from './EmptyChat';
+import Loader from '../../Utils/Loader';
 
-function ChatBody({ userChats, senderId, receiverId }) {
+function ChatBody({ userChats, senderId, receiverId, areChatsLoading }) {
   const liveMessages = useSelector((state) => state.messages.liveMessages);
+
+  if (areChatsLoading) {
+    return <Loader isPending={areChatsLoading} text="Loading chats..." />;
+  }
 
   return (
     <div className="h-full overflow-y-auto py-4 px-3 sm:px-4 bg-[#14111F]">

@@ -55,7 +55,7 @@ export async function sendFriendRequest(req, res) {
         new AppError(
           status,
           'Something went wrong while sending the request to the users',
-          `Cannot send friend request, please try again after sometime`,
+          error.description || 'Cannot send friend request, please try again after sometime',
           error.message
         )
       );

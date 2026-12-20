@@ -10,6 +10,7 @@ import ChatLayout from './Message/ChatLayout';
 import { getStoredAccessToken, setStoredAccessToken } from '../../Apis/axiosConfig';
 import {
   markAcceptedRequestToastShown,
+  markDeclinedRequestToastShown,
   clearIncomingRequestData,
 } from '../../Slices/notificationSlice';
 
@@ -25,8 +26,16 @@ function Home() {
     (state) => state.pendingRequestsNotification.lastAcceptedRequestData
   );
 
+  const lastDeclinedRequestState = useSelector(
+    (state) => state.pendingRequestsNotification.lastDeclinedRequestData
+  );
+
   const isAcceptedRequestToastShown = useSelector(
     (state) => state.pendingRequestsNotification.isAcceptedRequestToastShown
+  );
+
+  const isDeclinedRequestToastShown = useSelector(
+    (state) => state.pendingRequestsNotification.isDeclinedRequestToastShown
   );
 
   const isMessageComponentVisible = useSelector(
@@ -41,7 +50,7 @@ function Home() {
 
   const { data, isError, error } = useWelcomeQuery(accessToken);
 
-  // Clear the in-memory session when the backend rejects the credentials.
+  // useEffect to clear the in-memory session when there is an error either the credentials are wrong or th user got timed out.
   useEffect(() => {
     if (isError && error?.response?.status === 401) {
       setUserInfo({
@@ -102,6 +111,37 @@ function Home() {
       return;
     }
 
+    if (lastDeclinedRequestState && !isDeclinedRequestToastShown) {
+      if (userInfo.userName == lastDeclinedRequestState.requester.userName) {
+        toast.error(
+          `${lastDeclinedRequestState.receiver.userName} declined your friend request`,
+          {
+            position: 'top-right',
+            autoClose: 2000,
+            closeOnClick: true,
+            pauseOnHover: true,
+            theme: 'dark',
+            transition: Slide,
+          }
+        );
+      } else {
+        toast.error(
+          `You declined ${lastDeclinedRequestState.requester.userName}'s friend request`,
+          {
+            position: 'top-right',
+            autoClose: 2000,
+            closeOnClick: true,
+            pauseOnHover: true,
+            theme: 'dark',
+            transition: Slide,
+          }
+        );
+      }
+
+      dispatch(markDeclinedRequestToastShown());
+      return;
+    }
+
     if (
       incomingRequestState &&
       Array.isArray(incomingRequestState) &&
@@ -126,6 +166,8 @@ function Home() {
     incomingRequestState,
     lastAcceptedRequestState,
     isAcceptedRequestToastShown,
+    lastDeclinedRequestState,
+    isDeclinedRequestToastShown,
     userInfo.userName,
     dispatch,
   ]);
@@ -136,11 +178,6 @@ function Home() {
       navigate('/call');
       return;
     }
-
-    // if (joineeId == data?.data?.userInfo?.userId && isCallInviteAccepted) {
-    //   navigate('/call');
-    //   return;
-    // }
   }, [incomingCall, joineeId, isCallInviteAccepted]);
 
   return (

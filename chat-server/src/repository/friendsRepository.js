@@ -30,6 +30,21 @@ export async function sendFriendRequestRepository(senderDetails, receiverDetails
   }
 }
 
+export async function fetchBlockedFriendshipsRepository(userId, targetUserIds) {
+  if (!userId || !targetUserIds?.length) return [];
+
+  return Friendship.findAll({
+    where: {
+      status: 'blocked',
+      [Op.or]: [
+        { requesterId: userId, receiverId: { [Op.in]: targetUserIds } },
+        { receiverId: userId, requesterId: { [Op.in]: targetUserIds } },
+      ],
+    },
+    attributes: ['requesterId', 'receiverId', 'status'],
+  });
+}
+
 export async function showAllPendingRequestsRepository(userId) {
   try {
     const showPendingRequestsResponse = await Friendship.findAll({

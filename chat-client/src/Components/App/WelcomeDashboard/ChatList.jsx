@@ -24,6 +24,9 @@ function ChatList({ userId }) {
   const lastAcceptedRequestData = useSelector((state) => {
     return state.pendingRequestsNotification.lastAcceptedRequestData;
   });
+  const lastDeclinedRequestData = useSelector((state) => {
+    return state.pendingRequestsNotification.lastDeclinedRequestData;
+  });
 
   const dispatch = useDispatch();
 
@@ -62,8 +65,8 @@ function ChatList({ userId }) {
   }, [userId, lastAcceptedRequestData]);
 
   useEffect(() => {
-    if (lastAcceptedRequestData) refetchPendingRequests();
-  }, [lastAcceptedRequestData]);
+    if (lastAcceptedRequestData || lastDeclinedRequestData) refetchPendingRequests();
+  }, [lastAcceptedRequestData, lastDeclinedRequestData]);
 
   return (
     <div className="relative w-full md:w-[40%] lg:w-[35%] xl:w-[30%] h-screen border-r border-r-slate-800 px-5 py-2 bg-[#1A1628] flex flex-col">
@@ -113,7 +116,7 @@ function ChatList({ userId }) {
           <input
             type="search"
             required
-            placeholder="Search by username or email"
+            placeholder="Search by username"
             onChange={handleSearchQuery}
           />
         </label>

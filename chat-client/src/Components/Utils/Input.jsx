@@ -1,3 +1,5 @@
+import { useState } from 'react';
+
 function Input({
   label,
   Svg,
@@ -12,9 +14,26 @@ function Input({
   handleUserInformation,
   handleLoginInformation,
 }) {
+  const [showHint, setShowHint] = useState(false);
   const onChangeFn = handleUserInformation
     ? handleUserInformation
     : handleLoginInformation;
+
+  function handleChange(e) {
+    if (showHint) {
+      setShowHint(!e.target.checkValidity());
+    }
+    onChangeFn(e);
+  }
+
+  function handleBlur(e) {
+    setShowHint(!e.target.checkValidity());
+  }
+
+  function handleInvalid(e) {
+    e.preventDefault();
+    setShowHint(true);
+  }
 
   return (
     <div className="my-9">
@@ -35,11 +54,18 @@ function Input({
           maxLength={maxLength}
           pattern={validator && validator}
           title={title}
-          onChange={onChangeFn}
+          onChange={handleChange}
+          onBlur={handleBlur}
+          onInvalid={handleInvalid}
+          aria-invalid={showHint}
           className="text-[13px] text-[#F3F1F7] placeholder:text-[#6B6480] font-normal"
         />
       </label>
-      <div className="validator-hint hidden">{Hint && <Hint />}</div>
+      {showHint && Hint && (
+        <div className="mt-1.5 text-xs text-[#E5484D]">
+          <Hint />
+        </div>
+      )}
     </div>
   );
 }
