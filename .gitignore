@@ -1,7 +1,7 @@
 .env
-CODE_AUDIT.md
-AUTH_FIX_CHANGES.md
-CALL_FEATURE_CHANGES.md
-MANUAL_TESTING.md
 files
 files.zip
+
+# Markdown docs: only the root README is tracked; all other .md files are ignored
+*.md
+!/README.md
